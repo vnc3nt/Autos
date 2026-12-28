@@ -35,15 +35,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Farbverlauf hinter allem: Erst dadurch ist das Glas darüber sichtbar */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: var(--page-glow);
-}
-
 body.dialog-open {
   overflow: hidden;
 }

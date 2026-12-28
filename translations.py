@@ -96,7 +96,7 @@ TRANSLATIONS = {
         # Haushalt
         'household.new': 'Haushalt anlegen',
         'household.new_desc': 'Ein Haushalt ist eine Gruppe von Autos, die ihr euch teilt.',
-        'household.name_placeholder': 'z. B. Familie Klug',
+        'household.name_placeholder': 'z. B. Familie Müller',
         'household.create': 'Anlegen',
         'household.edit_name': 'Name des Haushalts',
         'household.cars': 'Autos',
