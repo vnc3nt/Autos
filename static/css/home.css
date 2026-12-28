@@ -23,17 +23,11 @@
   pointer-events: none;
 }
 
+/* Menü oben, Tagesauswahl in der Zeile darunter */
 .topbar-row {
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: start;
   gap: var(--space-2);
-}
-
-/* Gegenstück zum Menüknopf: hält die Tagesauswahl in der Mitte */
-.topbar-row::after {
-  content: "";
-  flex-shrink: 0;
-  width: var(--h-row);
 }
 
 .topbar :is(button, a) {
@@ -41,7 +35,7 @@
 }
 
 .day-switch {
-  flex: 1;
+  width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -116,7 +110,7 @@
 .day {
   flex: 0 0 100%;
   height: 100%;
-  padding: calc(var(--topbar, 5rem) + var(--space-5)) max(var(--page-side), calc(50vw - 20rem)) calc(var(--booking, 20rem) + var(--space-6));
+  padding: calc(var(--topbar, 8rem) + var(--space-5)) max(var(--page-side), calc(50vw - 20rem)) calc(var(--booking, 20rem) + var(--space-6));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   touch-action: pan-y;
@@ -316,6 +310,9 @@
 .booking-car .car-image {
   width: 4.2rem;
   height: 4.2rem;
+}
+
+.booking-car .car-image:not(.is-cutout) {
   border: var(--border);
 }
 

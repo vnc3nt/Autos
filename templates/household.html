@@ -26,7 +26,7 @@
     <p class="muted">{{ t('household.cars_desc') if cars else t('household.no_cars') }}</p>
     {% for car in cars %}
     <button type="button" class="list-row" data-edit-car="{{ car.id }}">
-        {{ car_image(car.name, car.color, car.image) }}
+        {{ car_image(car.name, car.color, car.image, cutout=car.cutout) }}
         <span class="list-row-text">{{ car.name }}</span>{{ icon("next") }}
     </button>
     {% endfor %}

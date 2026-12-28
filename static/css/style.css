@@ -469,6 +469,25 @@ select.field option {
   height: 11rem;
 }
 
+/* Freigestelltes Bild: nur das Auto, ohne Kreis, Rahmen und Hintergrund */
+.car-image.is-cutout {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.car-image.is-cutout img {
+  object-fit: contain;
+}
+
+.car-image.is-cutout svg {
+  display: none;
+}
+
+.car-image.is-hero.is-cutout {
+  width: min(18rem, 76vw);
+}
+
 .avatar {
   position: relative;
   flex-shrink: 0;
@@ -1112,6 +1131,11 @@ html:not(.light-mode) .auth-logo.is-light {
 .terms-container {
   display: flex;
   gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.terms-privacy {
+  color: var(--text-muted);
   font-size: var(--text-sm);
 }
 

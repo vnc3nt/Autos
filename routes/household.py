@@ -8,7 +8,7 @@ from models import db, memberships
 from utils.household_service import (
     get_cars, get_members, get_membership, household_for_invite,
 )
-from utils.images import car_image_url, user_image_url
+from utils.images import car_image_url, is_cutout, user_image_url
 
 household_bp = Blueprint('household', __name__)
 
@@ -22,7 +22,10 @@ def household(household_id):
     return render_template(
         'household.html', household=membership.household, membership=membership,
         cars=[
-            {"id": car.id, "name": car.name, "color": car.color, "image": car_image_url(car)}
+            {
+                "id": car.id, "name": car.name, "color": car.color,
+                "image": car_image_url(car), "cutout": is_cutout(car),
+            }
             for car in get_cars([household_id])
         ],
         members=[

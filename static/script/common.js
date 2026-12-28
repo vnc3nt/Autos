@@ -76,7 +76,7 @@ function icon(name, solid = false) {
 }
 
 function carImage(car, size = '') {
-    return el(`span.car-image${size && `.${size}`}`, { '--car-color': car.color },
+    return el(`span.car-image${size && `.${size}`}${car.cutout ? '.is-cutout' : ''}`, { '--car-color': car.color },
         car.image ? el('img', { src: car.image, alt: '' }) : icon('car', true));
 }
 
@@ -206,31 +206,68 @@ document.getElementById('household-form')?.addEventListener('submit', (event) =>
     });
 });
 
-/* ---------- Bild auswählen: quadratisch zuschneiden und vor dem Hochladen verkleinern ---------- */
+/* ---------- Bild auswählen: zuschneiden und vor dem Hochladen verkleinern ---------- */
 
-async function shrinkImage(file, size) {
+const CUTOUT_MIN_SHARE = 0.01; // ab diesem Anteil durchsichtiger Pixel; auch in utils/images.py
+
+// Sichtbarer Ausschnitt eines freigestellten Bilds oder null, wenn es einen Hintergrund hat
+function cutoutBox(image) {
+    const scale = Math.min(1, 400 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    const width = canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0, width, height);
+    const { data } = context.getImageData(0, 0, width, height);
+    let [left, top, right, bottom, clear] = [width, height, 0, 0, 0];
+    for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+            if (data[(y * width + x) * 4 + 3] < 16) {
+                clear += 1;
+            } else {
+                left = Math.min(left, x);
+                right = Math.max(right, x + 1);
+                top = Math.min(top, y);
+                bottom = Math.max(bottom, y + 1);
+            }
+        }
+    }
+    if (right === 0 || clear < CUTOUT_MIN_SHARE * width * height) return null;
+    return { x: left / scale, y: top / scale, width: (right - left) / scale, height: (bottom - top) / scale };
+}
+
+async function shrinkImage(file, size, allowCutout) {
     const image = new Image();
     image.src = URL.createObjectURL(file);
     try {
         await image.decode();
         const side = Math.min(image.naturalWidth, image.naturalHeight);
+        const cutout = allowCutout ? cutoutBox(image) : null;
+        const box = cutout ?? {
+            x: (image.naturalWidth - side) / 2, y: (image.naturalHeight - side) / 2, width: side, height: side,
+        };
+        const scale = Math.min(1, size / Math.max(box.width, box.height));
         const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = Math.min(size, side);
+        canvas.width = Math.max(1, Math.round(box.width * scale));
+        canvas.height = Math.max(1, Math.round(box.height * scale));
         const context = canvas.getContext('2d');
-        context.fillStyle = 'white'; // durchsichtige Stellen; JPEG kennt keine Transparenz
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2,
-            side, side, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
-        return new File([blob], 'image.jpg', { type: 'image/jpeg' });
+        if (!cutout) {
+            context.fillStyle = 'white'; // durchsichtige Stellen; JPEG kennt keine Transparenz
+            context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(image, box.x, box.y, box.width, box.height, 0, 0, canvas.width, canvas.height);
+        const type = cutout ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.9));
+        return { file: new File([blob], cutout ? 'image.png' : 'image.jpg', { type }), cutout: Boolean(cutout) };
     } finally {
         URL.revokeObjectURL(image.src);
     }
 }
 
-function showPickedImage(picker, url) {
+function showPickedImage(picker, url, cutout = false) {
     const preview = picker.querySelector('[data-image-preview]');
     preview.hidden = !url;
+    preview.parentElement.classList.toggle('is-cutout', Boolean(url) && cutout);
     if (url) preview.src = url;
     else preview.removeAttribute('src');
     picker.querySelector('[data-image-remove]').hidden = !url;
@@ -243,12 +280,12 @@ document.querySelectorAll('[data-image-picker]').forEach((picker) => {
         const [file] = input.files;
         if (!file) return;
         try {
-            const small = await shrinkImage(file, Number(input.dataset.size));
+            const small = await shrinkImage(file, Number(input.dataset.size), 'cutout' in input.dataset);
             const transfer = new DataTransfer();
-            transfer.items.add(small);
+            transfer.items.add(small.file);
             input.files = transfer.files; // das Formular schickt das verkleinerte Bild
             removed.value = 'false';
-            showPickedImage(picker, URL.createObjectURL(small));
+            showPickedImage(picker, URL.createObjectURL(small.file), small.cutout);
         } catch {
             input.value = '';
             showToast(t('error.image'), true);

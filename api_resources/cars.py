@@ -61,5 +61,5 @@ class Cars(Resource):
             clear_image(car)
         uploaded_file = request.files.get("image")
         if uploaded_file and uploaded_file.filename:
-            return store_image(uploaded_file, car, CAR_IMAGE_SIZE)
+            return store_image(uploaded_file, car, CAR_IMAGE_SIZE, allow_cutout=True)
         return None

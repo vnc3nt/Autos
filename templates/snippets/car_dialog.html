@@ -6,7 +6,7 @@
             <span class="car-image is-large" id="car-preview">{{ icon("car", "is-solid") }}<img alt="" hidden data-image-preview></span>
             <div class="image-picker-actions">
                 <label class="btn btn-chip">{{ icon("camera") }}{{ t('car.photo') }}
-                    <input type="file" name="image" accept="image/*" class="sr-only" data-image-input data-size="720"></label>
+                    <input type="file" name="image" accept="image/*" class="sr-only" data-image-input data-size="720" data-cutout></label>
                 <button type="button" class="btn btn-chip" data-image-remove hidden>{{ t('car.photo_remove') }}</button>
                 <input type="hidden" name="remove_image" value="false">
             </div>

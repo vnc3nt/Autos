@@ -15,3 +15,4 @@ HOUSEHOLD_NAME_MAX = 40
 CAR_NAME_MAX = 30
 NOTE_MAX = 120
 INVITE_DAYS = 7
+RESERVATION_KEEP_DAYS = 365  # danach gelöscht; steht so in der Datenschutzerklärung

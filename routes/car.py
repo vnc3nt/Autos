@@ -8,7 +8,7 @@ from utils.formatting import (
     current_minute, day_label, last_day, local_today, parse_date, to_local,
 )
 from utils.household_service import get_car
-from utils.images import car_image_url, image_response, user_image_url
+from utils.images import car_image_url, image_response, is_cutout, user_image_url
 from utils.reservation_service import covers_day, group_by_day, reservations_since
 from utils.session_helpers import get_current_language
 
@@ -52,7 +52,7 @@ def car(car_id):
         return [(day_label(d, lang), [view(r) for r in group]) for d, group in group_by_day(items, first_day)]
 
     return render_template(
-        'car.html', car=row, image_url=car_image_url(row), day=day.isoformat(),
+        'car.html', car=row, image_url=car_image_url(row), cutout=is_cutout(row), day=day.isoformat(),
         running=view(running) if running else None,
         upcoming=days(current, today),
         past=days(past, today - timedelta(days=PAST_DAYS))[::-1],

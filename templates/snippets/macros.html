@@ -1,8 +1,8 @@
 {% macro icon(name, class="") %}<svg class="{{ class }}" aria-hidden="true"><use href="#icon-{{ name }}"/></svg>{% endmacro %}
 
-{# Bild eines Autos; ohne Foto das Symbol in der Farbe des Autos #}
-{% macro car_image(name, color, image, class="") %}
-<span class="car-image {{ class }}" style="--car-color: {{ color }}">
+{# Bild eines Autos; ohne Foto das Symbol in der Farbe des Autos. cutout: freigestellt, ohne Kreis dahinter #}
+{% macro car_image(name, color, image, class="", cutout=False) %}
+<span class="car-image {{ class }}{{ ' is-cutout' if cutout }}" style="--car-color: {{ color }}">
     {% if image %}<img src="{{ image }}" alt="">{% else %}{{ icon("car", "is-solid") }}{% endif %}
 </span>
 {% endmacro %}

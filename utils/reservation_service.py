@@ -2,9 +2,10 @@
 
 from datetime import timedelta
 
+from constants import RESERVATION_KEEP_DAYS
 from models import db, reservations
 from utils.formatting import (
-    current_minute, day_start, last_day, local_iso, parse_date, parse_local, to_local,
+    current_minute, day_start, last_day, local_iso, local_today, parse_date, parse_local, to_local,
 )
 from utils.images import user_image_url
 
@@ -14,6 +15,8 @@ MAX_BACKDATE = timedelta(days=1)  # "Ich bin schon losgefahren"
 MAX_REPEATS = 120  # Termine je Serie; auch in home.js
 MAX_INTERVAL = 30
 UNIT_DAYS = {"day": 1, "week": 7}
+
+_last_cleanup = None
 
 
 def serialize_reservation(reservation, user_id):
@@ -37,6 +40,19 @@ def reservations_since(car_ids, day):
         .filter(reservations.car_id.in_(car_ids), reservations.end_at > day_start(day))
         .order_by(reservations.start_at).all()
     )
+
+
+def delete_old_reservations():
+    """Löscht Reservierungen, deren Aufbewahrungsfrist abgelaufen ist; je Prozess höchstens einmal am Tag."""
+    global _last_cleanup
+    today = local_today()
+    if _last_cleanup == today:
+        return
+    db.session.query(reservations).filter(
+        reservations.end_at < current_minute() - timedelta(days=RESERVATION_KEEP_DAYS)
+    ).delete(synchronize_session=False)
+    db.session.commit()
+    _last_cleanup = today
 
 
 def range_error(start, end):

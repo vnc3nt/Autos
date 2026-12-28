@@ -6,8 +6,8 @@ from flask_restful import Resource
 from api_resources.common import api_login, fail
 from utils.formatting import TIMEZONE_NAME, local_today, parse_date
 from utils.household_service import get_cars, get_memberships
-from utils.images import car_image_url
-from utils.reservation_service import reservations_since, serialize_reservation
+from utils.images import car_image_url, is_cutout
+from utils.reservation_service import delete_old_reservations, reservations_since, serialize_reservation
 
 HISTORY = timedelta(days=31)
 
@@ -35,6 +35,7 @@ def build_state(user_id, day=None):
                         "name": car.name,
                         "color": car.color,
                         "image": car_image_url(car),
+                        "cutout": is_cutout(car),
                         "fuel_low": car.fuel_low,
                     }
                     for car in car_rows if car.household_id == household.id
@@ -56,4 +57,5 @@ class State(Resource):
         day = parse_date(request.args.get("day"))
         if request.args.get("day") and day is None:
             return fail("js.error.time")
+        delete_old_reservations()
         return build_state(g.user_id, day)

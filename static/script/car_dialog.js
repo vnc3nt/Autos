@@ -20,7 +20,7 @@ function openCarDialog({ car = null, households }) {
         if (swatch) swatch.checked = true;
         else setCustomColor(car.color);
     }
-    showPickedImage(carForm.querySelector('[data-image-picker]'), car?.image);
+    showPickedImage(carForm.querySelector('[data-image-picker]'), car?.image, car?.cutout);
     updateCarPreview();
     carDialog.showModal();
 }
