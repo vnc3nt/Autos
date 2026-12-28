@@ -1,0 +1,4 @@
+{# Beide Fassungen; style.css blendet die zum Design passende ein #}
+{% for mode in ("light", "dark") %}
+<img class="auth-logo is-{{ mode }}" src="{{ url_for('static', filename='img/logo/logo-' ~ mode ~ '.svg') }}" alt="Autos">
+{% endfor %}

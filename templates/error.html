@@ -3,7 +3,7 @@
 <div class="auth-page">
     <div class="auth-card glass">
         <div class="auth-header">
-            <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.svg') }}" alt="Autos">
+            {% include "snippets/logo.html" %}
             <p>{{ t(message_key) }}</p>
         </div>
         <a class="btn btn-action" href="{{ url_for('auth.index') }}">{{ t('common.back') }}</a>

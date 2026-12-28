@@ -5,7 +5,7 @@
 <div class="auth-page">
     <div class="auth-card glass">
         <div class="auth-header">
-            <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.svg') }}" alt="Autos">
+            {% include "snippets/logo.html" %}
             {% if household %}
             <p>{{ t('invite.text') }}</p>
             <h1>{{ household.name }}</h1>

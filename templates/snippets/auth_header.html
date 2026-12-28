@@ -1,5 +1,5 @@
 <div class="auth-header">
-    <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.svg') }}" alt="Autos">
+    {% include "snippets/logo.html" %}
     <h1>{{ title }}</h1>
     <p>{{ t('invite.login_hint', name=invited_to.name) if invited_to else subtitle }}</p>
 </div>
