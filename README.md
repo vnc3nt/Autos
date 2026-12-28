@@ -66,4 +66,7 @@ Die App läuft unter http://localhost:5002.
   Ist einer der Termine belegt, wird keiner gebucht.
 - Alle Mitglieder dürfen reservieren, einladen und Autos bearbeiten. Mitglieder entfernen und den Haushalt löschen
   darf nur der Verwalter. Verlässt er den Haushalt, übernimmt das dienstälteste Mitglied.
+- Reservierungen werden 12 Monate nach ihrem Ende gelöscht (`RESERVATION_KEEP_DAYS` in `constants.py`; steht auch in der
+  Datenschutzerklärung).
+- Freigestellte Autobilder (PNG, WebP mit Transparenz) werden ohne Kreis und Hintergrund gezeigt.
 - Einladungslinks gelten 7 Tage und werden ungültig, sobald jemand den Haushalt verlässt.
