@@ -62,6 +62,8 @@ Die App läuft unter http://localhost:5002.
 - Zeiten gelten in `Europe/Berlin` (änderbar mit `APP_TIMEZONE`) und sind minutengenau. Das Ende zählt nicht mehr
   dazu: 17–18 Uhr und 18–19 Uhr überschneiden sich nicht.
 - Überschneidungen verhindert auch der Server, selbst wenn zwei Personen gleichzeitig reservieren.
+- Wiederholungen (alle 1–30 Tage oder Wochen, höchstens 120 Termine) werden als einzelne Reservierungen gespeichert.
+  Ist einer der Termine belegt, wird keiner gebucht.
 - Alle Mitglieder dürfen reservieren, einladen und Autos bearbeiten. Mitglieder entfernen und den Haushalt löschen
   darf nur der Besitzer. Verlässt er den Haushalt, übernimmt das dienstälteste Mitglied.
 - Einladungslinks gelten 7 Tage und werden ungültig, sobald jemand den Haushalt verlässt.

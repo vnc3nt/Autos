@@ -1,5 +1,5 @@
 {% extends "index.html" %}
-{% from "snippets/macros.html" import icon, avatar, back, car_image, fuel_switch %}
+{% from "snippets/macros.html" import icon, avatar, back, car_image, fuel_button %}
 {% block title %}{{ car.name }}{% endblock %}
 {% block main_class %}page{% endblock %}
 {% block head_tags %}<script src="{{ url_for('static', filename='script/car.js') }}" defer></script>{% endblock %}
@@ -10,10 +10,11 @@
     <div class="reservation-text">
         <strong>{{ r.user }}{% if r.mine %} <span class="muted">({{ t('car.mine') }})</span>{% endif %}</strong>
         <span>{{ t('car.from') }} <b>{{ r["from"] }}</b> {{ t('car.to') }} <b>{{ r.to }}</b></span>
+        {% if r.repeats %}<span class="muted">{{ t('car.repeats') }}</span>{% endif %}
         {% if r.note %}<span class="muted">{{ r.note }}</span>{% endif %}
     </div>
     {% if r.running %}<span class="tag tag-taken">{{ t('car.running') }}</span>
-    {% elif r.mine and cancelable %}<button type="button" class="btn btn-chip" data-cancel-reservation="{{ r.id }}">{{ t('car.cancel') }}</button>{% endif %}
+    {% elif r.mine and cancelable %}<button type="button" class="btn btn-chip" data-cancel-reservation="{{ r.id }}"{{ " data-repeats" if r.repeats }}>{{ t('car.cancel') }}</button>{% endif %}
 </li>
 {% endmacro %}
 
@@ -27,12 +28,13 @@
     {{ car_image(car.name, car.color, image_url, "is-hero") }}
     <h1>{{ car.name }}</h1>
     <p class="muted">{{ car.household.name }}</p>
-    <span class="tag {{ 'tag-taken' if running else 'tag-free' }}">
-        {{ t('car.taken_now', name=running.user, time=running.to) if running else t('car.free_now') }}
-    </span>
+    <div class="car-status">
+        <span class="tag {{ 'tag-taken' if running else 'tag-free' }}">
+            {{ t('car.taken_now', name=running.user, time=running.to) if running else t('car.free_now') }}
+        </span>
+        {{ fuel_button(t, car.id, car.fuel_low) }}
+    </div>
 </section>
-
-<section class="card-surface">{{ fuel_switch(t, car.id, car.fuel_low) }}</section>
 
 <section class="card-surface">
     <h2 class="card-title">{{ t('car.reservations') }}</h2>

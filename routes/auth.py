@@ -11,6 +11,10 @@ from utils.household_service import household_for_invite
 auth_bp = Blueprint('auth', __name__)
 
 
+def _login_name():
+    return "login:" + (request.form.get("username_input") or "").strip()[:30]
+
+
 def _page(template, error=None):
     # Wer über einen Einladungslink kommt, sieht, wofür er sich anmeldet
     pending_invite = session.get(PENDING_INVITE)
@@ -36,6 +40,8 @@ def index():
 
 @auth_bp.route('/login', methods=["GET", "POST"])
 @limiter.limit("10 per minute", methods=["POST"])
+# Fehlversuche je Konto, auch wenn sie von vielen Adressen kommen
+@limiter.limit("30 per hour", key_func=_login_name, methods=["POST"], deduct_when=lambda response: response.status_code == 200)
 @loginChecker
 def login():
     if request.method == "POST":

@@ -3,7 +3,7 @@
 {% block title %}{{ household.name }}{% endblock %}
 {% block main_class %}page{% endblock %}
 {% block head_tags %}
-<script type="application/json" id="household-data">{{ {"id": household.id, "name": household.name, "me": membership.user_id, "cars": cars} | tojson }}</script>
+<script type="application/json" id="household-data">{{ {"id": household.id, "name": household.name, "me": membership.user_id, "alone": members | length == 1, "cars": cars} | tojson }}</script>
 <script src="{{ url_for('static', filename='script/car_dialog.js') }}" defer></script>
 <script src="{{ url_for('static', filename='script/household.js') }}" defer></script>
 {% endblock %}
@@ -49,7 +49,7 @@
 </section>
 
 <section class="card-surface">
-    <p class="muted">{{ t('household.leave_desc') }}</p>
+    <p class="muted">{{ t('household.leave_desc') if members | length > 1 else t('household.leave_last_desc') }}</p>
     <button type="button" class="btn btn-wide btn-soft-danger" id="leave">{{ t('household.leave') }}</button>
     {% if membership.is_owner %}
     <p class="muted">{{ t('household.delete_desc') }}</p>

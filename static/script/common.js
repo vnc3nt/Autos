@@ -177,29 +177,21 @@ document.addEventListener('click', (event) => {
         return;
     }
 
-    const fuelButton = event.target.closest('[data-fuel] button');
-    if (fuelButton) setFuel(fuelButton.closest('[data-fuel]'), fuelButton.dataset.low === 'true');
+    const fuelButton = event.target.closest('[data-fuel]');
+    if (fuelButton) toggleFuel(fuelButton);
 });
 
-function showFuel(container, low) {
-    container.querySelectorAll('button').forEach((button) => {
-        button.setAttribute('aria-pressed', String((button.dataset.low === 'true') === low));
+// Tankstatus: Antippen speichert sofort
+function toggleFuel(button) {
+    const low = button.getAttribute('aria-pressed') !== 'true';
+    runAction(button, async () => {
+        const form = new FormData();
+        form.set('fuel_low', low);
+        await api('PATCH', `/api/cars/${button.dataset.carId}`, form);
+        button.setAttribute('aria-pressed', String(low));
+        showToast(t(low ? 'fuel_low' : 'fuel_ok'));
+        button.dispatchEvent(new CustomEvent('fuelchange', { bubbles: true, detail: low }));
     });
-}
-
-// Tankstatus: wird beim Umschalten sofort gespeichert
-async function setFuel(container, low) {
-    showFuel(container, low);
-    const form = new FormData();
-    form.set('fuel_low', low);
-    try {
-        await api('PATCH', `/api/cars/${container.dataset.carId}`, form);
-        showToast(t('saved'));
-        container.dispatchEvent(new CustomEvent('fuelchange', { bubbles: true, detail: low }));
-    } catch (error) {
-        showFuel(container, !low);
-        showToast(error.message, true);
-    }
 }
 
 document.getElementById('household-form')?.addEventListener('submit', (event) => {

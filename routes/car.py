@@ -40,6 +40,7 @@ def car(car_id):
             "from": (day_label(start.date(), lang) + " " if multi_day else "") + start.strftime("%H:%M"),
             "to": (day_label(end.date(), lang) + " " if multi_day else "") + end.strftime("%H:%M"),
             "note": reservation.note,
+            "repeats": reservation.series_id is not None,
         }
 
     rows = reservations_since([row.id], today - timedelta(days=PAST_DAYS))

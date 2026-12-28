@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from flask import Flask, request, session
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import safe_join
 
@@ -29,6 +30,7 @@ from translations import (
     get_translations_with_prefix,
 )
 from utils.design import design_token
+from utils.errors import handle_http_error
 from utils.session_helpers import (
     SUPPORTED_THEMES,
     get_current_language,
@@ -99,6 +101,7 @@ app.config.update(
 db.init_app(app)
 csrf.init_app(app)
 limiter.init_app(app)
+app.register_error_handler(HTTPException, handle_http_error)
 
 
 @app.before_request
@@ -124,7 +127,7 @@ def add_security_headers(response):
     response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' data: blob:; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; script-src 'self'; "
         "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     )
     if request.path.startswith("/static/"):

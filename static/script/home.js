@@ -195,7 +195,11 @@ byId('day-current').addEventListener('click', async () => {
 /* ---------- Reservieren ----------
    Solange niemand den Start ändert, läuft er mit der Uhr mit; ebenso folgt das Ende dem Start. */
 
-const booking = { carId: null, start: null, end: null, startTouched: false, endTouched: false };
+const MAX_REPEATS = 120; // wie im Server
+const booking = {
+    carId: null, start: null, end: null, startTouched: false, endTouched: false,
+    repeatUnit: '', repeatEvery: 1, repeatUntil: null, // ohne eigene Wahl: fünf Termine
+};
 const sheet = initExpandableSheet(byId('booking'), byId('booking-more'), byId('booking-grabber'));
 
 // Beim Blättern gilt der angezeigte Tag auch als Starttag, außer man hat schon selbst gewählt
@@ -222,7 +226,27 @@ function resetBooking() {
     booking.startTouched = false;
     booking.endTouched = false;
     byId('booking-note').value = '';
+    Object.assign(booking, { repeatUnit: '', repeatEvery: 1, repeatUntil: null });
     followShownDay();
+}
+
+const repeatDays = () => booking.repeatEvery * (booking.repeatUnit === 'week' ? 7 : 1);
+
+function repeatUntil() {
+    const first = dayOf(booking.start);
+    return booking.repeatUntil >= first ? booking.repeatUntil : addDays(first, 4 * repeatDays());
+}
+
+// Alle Termine der geplanten Reservierung; höchstens einer mehr als erlaubt
+function occurrences() {
+    const { start, end } = booking;
+    if (!booking.repeatUnit) return [{ start, end }];
+    const list = [];
+    const until = repeatUntil();
+    for (let shift = 0; dayOf(addMinutes(start, shift)) <= until && list.length <= MAX_REPEATS; shift += repeatDays() * 1440) {
+        list.push({ start: addMinutes(start, shift), end: addMinutes(end, shift) });
+    }
+    return list;
 }
 
 function bookingProblem() {
@@ -231,18 +255,62 @@ function bookingProblem() {
     if (end <= start) return { blocked: true, message: t('error.range') };
     if (end <= now()) return { blocked: true, message: t('error.past') };
 
+    const planned = occurrences();
+    if (planned.length > MAX_REPEATS) return { blocked: true, message: t('error.repeat_many') };
+    if (planned[1]?.start < end) return { blocked: true, message: t('error.repeat_overlap') };
+
     const others = bookingsOf(carId);
-    const overlap = others.find((entry) => entry.start < end && entry.end > start);
+    const overlap = others.find((entry) => planned.some((slot) => entry.start < slot.end && entry.end > slot.start));
     if (overlap) {
         return { blocked: true, message: t(overlap.mine ? 'overlap_own' : 'overlap', { name: overlap.user, range: rangeLabel(overlap, today(), true) }) };
     }
-    const sameDay = others.filter((entry) => !entry.mine && entry.end > now() && onDays(entry, dayOf(start), lastDay(end)));
+    const sameDay = others.filter((entry) => !entry.mine && entry.end > now() && planned.some((slot) => onDays(entry, dayOf(slot.start), lastDay(slot.end))));
     if (sameDay.length) {
         const more = sameDay.length > 1 ? ` ${t('more_bookings', { count: sameDay.length - 1 })}` : '';
-        return { blocked: false, message: t('same_day', { name: sameDay[0].user, range: rangeLabel(sameDay[0], today()) }) + more };
+        return { blocked: false, message: t('same_day', { name: sameDay[0].user, range: rangeLabel(sameDay[0], today(), planned.length > 1) }) + more };
     }
     return { blocked: false };
 }
+
+function renderRepeat() {
+    const { repeatUnit: unit, repeatEvery: every } = booking;
+    const [everySelect, unitSelect, untilButton] = ['repeat-every', 'repeat-unit', 'repeat-until'].map(byId);
+    everySelect.hidden = untilButton.hidden = !unit;
+    everySelect.value = every;
+    unitSelect.value = unit;
+    untilButton.textContent = t('until', { time: formatDay(repeatUntil(), { day: '2-digit', month: '2-digit', year: '2-digit' }) });
+    const count = occurrences().length;
+    byId('booking-submit').textContent = count > 1 && count <= MAX_REPEATS ? t('reserve_times', { count }) : t('reserve');
+}
+
+// 'jede Woche', aber 'alle 2 Wochen'
+function labelRepeatOptions() {
+    const single = booking.repeatUnit && booking.repeatEvery === 1;
+    for (const option of byId('repeat-every').options) {
+        option.textContent = option.value === '1' ? t(`every_one_${booking.repeatUnit || 'day'}`) : t('every', { count: option.value });
+    }
+    for (const option of byId('repeat-unit').options) {
+        if (option.value) option.textContent = t(`unit_${option.value}${single ? '' : 's'}`);
+    }
+}
+
+byId('repeat-unit').addEventListener('change', ({ target }) => {
+    booking.repeatUnit = target.value;
+    labelRepeatOptions();
+    renderBooking();
+});
+byId('repeat-every').addEventListener('change', ({ target }) => {
+    booking.repeatEvery = Number(target.value);
+    labelRepeatOptions();
+    renderBooking();
+});
+byId('repeat-until').addEventListener('click', async () => {
+    const picked = await pickDay({ value: repeatUntil(), today: today(), min: dayOf(booking.start), isBooked: carIsBooked });
+    if (!picked) return;
+    booking.repeatUntil = picked;
+    renderBooking();
+});
+labelRepeatOptions();
 
 let submitting = false;
 
@@ -261,6 +329,8 @@ function renderBooking() {
         // Während des Tippens nicht überschreiben
         if (document.activeElement !== input || !input.value) input.value = timeOf(moment);
     }
+
+    renderRepeat();
 
     const { blocked, message } = bookingProblem();
     byId('booking-submit').disabled = blocked || submitting;
@@ -309,12 +379,14 @@ byId('booking').addEventListener('submit', async (event) => {
     submitting = true;
     renderBooking();
     try {
-        await api('POST', '/api/reservations', {
+        const { count } = await api('POST', '/api/reservations', {
             car_id: booking.carId, start: booking.start, end: booking.end, note: byId('booking-note').value,
+            repeat: booking.repeatUnit ? { every: booking.repeatEvery, unit: booking.repeatUnit, until: repeatUntil() } : null,
         });
         resetBooking();
+        labelRepeatOptions();
         sheet.setExpanded(false);
-        showToast(t('reserved'));
+        showToast(count > 1 ? t('reserved_times', { count }) : t('reserved'));
     } catch (error) {
         showToast(error.message, true);
     }
@@ -327,7 +399,8 @@ byId('booking').addEventListener('submit', async (event) => {
 
 byId('booking-car').addEventListener('click', () => {
     if (!allCars().length) return addCar();
-    const isFree = (car) => !bookingsOf(car.id).some((entry) => entry.start < booking.end && entry.end > booking.start);
+    const planned = occurrences();
+    const isFree = (car) => !bookingsOf(car.id).some((entry) => planned.some((slot) => entry.start < slot.end && entry.end > slot.start));
     byId('car-picker-list').replaceChildren(...state.households.filter(({ cars }) => cars.length).flatMap((household) => [
         ...(state.households.length > 1 ? [el('h3', {}, household.name)] : []),
         ...household.cars.map((car) => el('button.picker-item', {
@@ -350,11 +423,6 @@ function addCar(householdId) {
     openCarDialog({ households: state.households });
     if (householdId) carForm.elements.household_id.value = householdId;
 }
-
-byId('add-car').addEventListener('click', () => {
-    byId('add-menu').hidePopover();
-    addCar();
-});
 
 /* ---------- Laufende Reservierung ---------- */
 
@@ -401,6 +469,18 @@ function openRunning(entry) {
     runningDialog.showModal();
 }
 
+// Wer das Auto am Tag der Rückgabe noch braucht
+function nextUserNotice(entry) {
+    const lastBookedDay = lastDay(entry.end);
+    const following = bookingsOf(entry.car_id).filter((other) =>
+        !other.mine && other.start >= entry.end && dayOf(other.start) === lastBookedDay);
+    if (!following.length) return null;
+    const [next] = following;
+    const time = lastBookedDay === today() ? timeOf(next.start) : `${dayLabel(lastBookedDay, today())} ${timeOf(next.start)}`;
+    const more = following.length > 1 ? ` ${t('more_bookings', { count: following.length - 1 })}` : '';
+    return el('div.notice.notice-warning', {}, icon('warning'), el('span', {}, t('next_user', { name: next.user, time }) + more));
+}
+
 function fillRunning(entry) {
     const car = findCar(entry.car_id);
     byId('running-image').replaceChildren(carImage(car, 'is-hero'));
@@ -409,9 +489,12 @@ function fillRunning(entry) {
     byId('running-range').textContent = rangeLabel(entry, today());
     const progress = minutesBetween(entry.start, now()) / minutesBetween(entry.start, entry.end);
     byId('running-progress').style.setProperty('--progress', `${Math.round(progress * 100)}%`);
+    const notice = nextUserNotice(entry);
+    byId('running-next').hidden = !notice;
+    byId('running-next').replaceChildren(...(notice ? [notice] : []));
     const fuel = runningDialog.querySelector('[data-fuel]');
     fuel.dataset.carId = car.id;
-    showFuel(fuel, car.fuel_low);
+    fuel.setAttribute('aria-pressed', String(car.fuel_low));
 }
 
 initSwipeToClose(runningDialog);

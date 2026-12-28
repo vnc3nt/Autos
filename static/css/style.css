@@ -602,21 +602,11 @@ select.field option {
 /* ---------- Tank ---------- */
 
 .fuel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  color: var(--text-muted);
 }
 
-.fuel-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--weight-strong);
-}
-
-.fuel:has([data-low="true"][aria-pressed="true"]) .fuel-label svg {
+.fuel[aria-pressed="true"] {
+  border-color: var(--fuel-low);
   color: var(--fuel-low);
 }
 
@@ -763,10 +753,6 @@ dialog::backdrop {
   overflow-y: auto;
   border-radius: var(--radius-menu);
   color: var(--text);
-}
-
-.menu-right {
-  inset: calc(var(--safe-top) + 3.6rem) max(var(--page-side), calc(50vw - 20rem)) auto auto;
 }
 
 .menu:popover-open {
@@ -917,6 +903,16 @@ dialog::backdrop {
 .car-hero h1 {
   font-size: var(--text-2xl);
   overflow-wrap: anywhere;
+}
+
+.car-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.car-status .tag {
+  min-height: var(--h-row);
 }
 
 .day-heading {

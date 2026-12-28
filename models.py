@@ -93,6 +93,7 @@ class reservations(db.Model):
     start_at = db.Column(db.DateTime(timezone=True), nullable=False)
     end_at = db.Column(db.DateTime(timezone=True), nullable=False)
     note = db.Column(db.String(NOTE_MAX), nullable=False, default="")
+    series_id = db.Column(db.String(32))  # gleich bei allen Terminen einer Wiederholung
 
     user = relationship("users", lazy="joined")
     car = relationship("cars")

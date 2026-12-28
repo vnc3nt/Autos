@@ -1,5 +1,5 @@
 {% extends "index.html" %}
-{% from "snippets/macros.html" import icon, avatar, fuel_switch %}
+{% from "snippets/macros.html" import icon, avatar, fuel_button %}
 {% block title %}{{ t('home.title') }}{% endblock %}
 {% block main_class %}home{% endblock %}
 {% block head_tags %}
@@ -20,7 +20,6 @@
             </button>
             <button type="button" class="day-side" id="day-next"></button>
         </div>
-        <button type="button" class="btn btn-icon glass" popovertarget="add-menu" aria-label="{{ t('menu.add') }}">{{ icon("plus") }}</button>
     </div>
     <div id="running-bars" class="running-bars"></div>
 </header>
@@ -40,11 +39,6 @@
     <a class="menu-item is-quiet" href="{{ url_for('legal.impressum') }}">{{ t('menu.impressum') }}</a>
     <a class="menu-item is-quiet" href="{{ url_for('legal.datenschutz') }}">{{ t('menu.dpa') }}</a>
     <a class="menu-item is-quiet" href="{{ url_for('legal.agb') }}">{{ t('menu.agb') }}</a>
-</nav>
-
-<nav id="add-menu" class="menu menu-right glass" popover>
-    <button type="button" class="menu-item" id="add-car">{{ icon("car", "is-solid") }}{{ t('menu.add_car') }}</button>
-    <button type="button" class="menu-item" data-open="household-dialog">{{ icon("home") }}{{ t('menu.add_household') }}</button>
 </nav>
 
 <div class="days" id="days">
@@ -77,6 +71,20 @@
         <div class="sheet-more-content">
             <label class="labeled">{{ t('home.note') }}
                 <input class="field" id="booking-note" maxlength="120" placeholder="{{ t('home.note_placeholder') }}"></label>
+            <fieldset class="labeled repeat">
+                <legend>{{ t('home.repeat') }}</legend>
+                <div class="repeat-fields">
+                    <select class="field" id="repeat-every" aria-label="{{ t('home.repeat_every') }}" hidden>
+                        {% for number in range(1, 31) %}<option value="{{ number }}"></option>{% endfor %}
+                    </select>
+                    <select class="field" id="repeat-unit" aria-label="{{ t('home.repeat_unit') }}">
+                        <option value="">{{ t('home.repeat_never') }}</option>
+                        <option value="day"></option>
+                        <option value="week"></option>
+                    </select>
+                    <button type="button" class="field" id="repeat-until" aria-label="{{ t('home.repeat_until') }}" hidden></button>
+                </div>
+            </fieldset>
             <h2 class="sheet-heading" id="booking-list-title"></h2>
             <div class="booking-list" id="booking-list"></div>
         </div>
@@ -96,8 +104,11 @@
         <p class="cover-range" id="running-range"></p>
     </div>
     <div class="cover-actions">
-        {{ fuel_switch(t) }}
-        <button type="button" class="btn btn-primary btn-action" id="running-release">{{ t('running.release') }}</button>
+        <div id="running-next"></div>
+        <div class="cover-buttons">
+            {{ fuel_button(t) }}
+            <button type="button" class="btn btn-primary btn-action" id="running-release">{{ t('running.release') }}</button>
+        </div>
         <p class="hint">{{ t('running.hint') }}</p>
     </div>
 </dialog>

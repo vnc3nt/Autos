@@ -21,9 +21,14 @@ def api_login(func):
     return wrapper
 
 
+def is_storable(text):
+    """PostgreSQL nimmt keine NUL-Zeichen und keine halben Emojis (einzelne Surrogates) an."""
+    return "\x00" not in text and not any("\ud800" <= char <= "\udfff" for char in text)
+
+
 def clean_text(value, max_length):
     """Getrimmter Text oder None, wenn er leer oder zu lang ist."""
-    if not isinstance(value, str):
+    if not isinstance(value, str) or not is_storable(value):
         return None
     value = " ".join(value.split())
     return value if 0 < len(value) <= max_length else None

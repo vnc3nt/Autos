@@ -54,7 +54,7 @@ shareButton.addEventListener('click', () => {
 
 document.getElementById('leave').addEventListener('click', async (event) => {
     const button = event.currentTarget;
-    if (!await askConfirmation(t('confirm_leave', household), t('confirm_leave_button'))) return;
+    if (!await askConfirmation(t(household.alone ? 'confirm_leave_last' : 'confirm_leave', household), t('confirm_leave_button'))) return;
     runAction(button, async () => {
         await api('DELETE', `${householdUrl}/members/${household.me}`);
         window.location.assign('/profile');

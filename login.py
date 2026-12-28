@@ -29,7 +29,7 @@ def hash_pw(password: str) -> str:
 
 
 def checkuser(username: str, password: str) -> bool:
-    user = db.session.query(users).filter(users.username == username).first()
+    user = db.session.query(users).filter(users.username == username).first() if check_username(username) else None
     if user is None or not user.password:
         check_password_hash(DUMMY_HASH, password)
         return False

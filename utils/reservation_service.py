@@ -3,12 +3,17 @@
 from datetime import timedelta
 
 from models import db, reservations
-from utils.formatting import current_minute, day_start, last_day, local_iso, to_local
+from utils.formatting import (
+    current_minute, day_start, last_day, local_iso, parse_date, parse_local, to_local,
+)
 from utils.images import user_image_url
 
 MAX_DURATION = timedelta(days=90)
 MAX_ADVANCE = timedelta(days=730)
 MAX_BACKDATE = timedelta(days=1)  # "Ich bin schon losgefahren"
+MAX_REPEATS = 120  # Termine je Serie; auch in home.js
+MAX_INTERVAL = 30
+UNIT_DAYS = {"day": 1, "week": 7}
 
 
 def serialize_reservation(reservation, user_id):
@@ -21,6 +26,7 @@ def serialize_reservation(reservation, user_id):
         "start": local_iso(reservation.start_at),
         "end": local_iso(reservation.end_at),
         "note": reservation.note,
+        "repeats": reservation.series_id is not None,
     }
 
 
@@ -48,16 +54,65 @@ def range_error(start, end):
     return None
 
 
-def has_overlap(car_id, start, end):
-    return db.session.query(reservations.id).filter(
+def expand_repeat(start, end, repeat):
+    """Alle Termine einer Wiederholung als ([(Start, Ende), ...], Fehler).
+
+    repeat: {"every": 2, "unit": "day" | "week", "until": "YYYY-MM-DD"}; until ist der letzte mögliche Starttag.
+    Die Uhrzeit bleibt auch über die Zeitumstellung hinweg gleich.
+    """
+    if repeat is None:
+        return [(start, end)], None
+    if not isinstance(repeat, dict):
+        return [], "js.error.repeat"
+    every, unit, until = repeat.get("every"), repeat.get("unit"), parse_date(repeat.get("until"))
+    if type(every) is not int or not 1 <= every <= MAX_INTERVAL or unit not in ("day", "week") or until is None:
+        return [], "js.error.repeat"
+    first, last = to_local(start).replace(tzinfo=None), to_local(end).replace(tzinfo=None)
+    if until < first.date():
+        return [], "js.error.repeat"
+
+    step = timedelta(days=every * UNIT_DAYS[unit])
+    count = (until - first.date()) // step + 1
+    if count > MAX_REPEATS:
+        return [], "js.error.repeat_many"
+    ranges = [
+        tuple(parse_local((moment + index * step).strftime("%Y-%m-%dT%H:%M")) for moment in (first, last))
+        for index in range(count)
+    ]
+    for following in ranges:
+        error = range_error(*following)
+        if error:
+            return [], error
+    if any(following[0] < previous[1] for previous, following in zip(ranges, ranges[1:])):
+        return [], "js.error.repeat_overlap"
+    return ranges, None
+
+
+def has_overlap(car_id, ranges):
+    """Ob einer der zeitlich sortierten Termine auf eine vorhandene Reservierung trifft."""
+    booked = db.session.query(reservations.start_at, reservations.end_at).filter(
         reservations.car_id == car_id,
-        reservations.start_at < end,
-        reservations.end_at > start,
-    ).first() is not None
+        reservations.start_at < ranges[-1][1],
+        reservations.end_at > ranges[0][0],
+    ).all()
+    return any(row.start_at < end and row.end_at > start for row in booked for start, end in ranges)
 
 
 def get_own_reservation(user_id, reservation_id):
     return db.session.query(reservations).filter_by(id=reservation_id, user_id=user_id).first()
+
+
+def cancel(reservation, following=False):
+    """Storniert einen Termin, mit following auch alle späteren derselben Serie."""
+    if following and reservation.series_id:
+        db.session.query(reservations).filter(
+            reservations.series_id == reservation.series_id,
+            reservations.user_id == reservation.user_id,
+            reservations.start_at >= reservation.start_at,
+        ).delete(synchronize_session=False)
+    else:
+        db.session.delete(reservation)
+    db.session.commit()
 
 
 def release(reservation):

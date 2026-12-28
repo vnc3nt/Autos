@@ -68,16 +68,16 @@ function openMessageDialog(message, buttons) {
         dialog.addEventListener("close", () => {
             dialog.remove();
             syncPageScrollLock();
-            resolve(dialog.returnValue === "yes");
+            resolve(dialog.returnValue);
         });
         document.body.append(dialog);
         dialog.showModal();
     });
 }
 
-function askConfirmation(message, label = document.body.dataset.delete) {
-    return openMessageDialog(message, [
+async function askConfirmation(message, label = document.body.dataset.delete) {
+    return await openMessageDialog(message, [
         { label: document.body.dataset.cancel, value: "no" },
         { label, value: "yes", style: "btn-danger" }
-    ]);
+    ]) === "yes";
 }

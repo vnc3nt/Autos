@@ -29,6 +29,13 @@
   gap: var(--space-2);
 }
 
+/* Gegenstück zum Menüknopf: hält die Tagesauswahl in der Mitte */
+.topbar-row::after {
+  content: "";
+  flex-shrink: 0;
+  width: var(--h-row);
+}
+
 .topbar :is(button, a) {
   pointer-events: auto;
 }
@@ -342,6 +349,32 @@
   padding: var(--space-5) var(--space-1) var(--space-1);
 }
 
+.repeat {
+  margin-top: var(--space-4);
+}
+
+.repeat legend {
+  margin-bottom: var(--space-2);
+}
+
+.repeat-fields {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.repeat-fields .field {
+  flex: 1 1 0;
+  padding: 0 var(--space-2);
+  text-align: center;
+  text-align-last: center;
+  white-space: nowrap;
+}
+
+.repeat-fields #repeat-until {
+  flex-grow: 1.4;
+  font-size: var(--text-sm);
+}
+
 .sheet-heading {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--text-md);
@@ -440,6 +473,16 @@
 .cover-actions {
   display: grid;
   gap: var(--space-4);
+}
+
+.cover-buttons {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.cover-buttons .fuel {
+  width: var(--h-action);
+  height: var(--h-action);
 }
 
 .progress {

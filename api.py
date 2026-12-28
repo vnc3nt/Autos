@@ -1,5 +1,4 @@
 from flask import Blueprint
-from flask_restful import Api
 from api_resources import (
     Apicheck,
     Cars,
@@ -11,9 +10,10 @@ from api_resources import (
     Reservations,
     State,
 )
+from utils.errors import LocalizedApi
 
 app = Blueprint("api", __name__, url_prefix="/api")
-api = Api(app)
+api = LocalizedApi(app)
 
 api.add_resource(Apicheck, "/")
 api.add_resource(CheckExistence, "/check-existence")

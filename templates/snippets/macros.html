@@ -15,13 +15,7 @@
 <a class="btn btn-icon glass" href="{{ url }}" aria-label="{{ label }}">{{ icon("back") }}</a>
 {% endmacro %}
 
-{# Umschalter für den Tank; verarbeitet in common.js #}
-{% macro fuel_switch(t, car_id=None, low=False) %}
-<div class="fuel" data-fuel {% if car_id %}data-car-id="{{ car_id }}"{% endif %}>
-    <span class="fuel-label">{{ icon("fuel", "is-solid") }}{{ t('fuel.title') }}</span>
-    <div class="segments" role="group" aria-label="{{ t('fuel.title') }}">
-        <button type="button" data-low="false" aria-pressed="{{ 'false' if low else 'true' }}">{{ t('fuel.ok') }}</button>
-        <button type="button" data-low="true" aria-pressed="{{ 'true' if low else 'false' }}">{{ t('fuel.low') }}</button>
-    </div>
-</div>
+{# Tanksymbol: Antippen meldet "fast leer" (gelb) oder nimmt die Meldung zurück; siehe common.js #}
+{% macro fuel_button(t, car_id="", low=False) %}
+<button type="button" class="btn btn-icon fuel" data-fuel data-car-id="{{ car_id }}" aria-pressed="{{ 'true' if low else 'false' }}" aria-label="{{ t('js.fuel_low') }}" title="{{ t('js.fuel_low') }}">{{ icon("fuel", "is-solid") }}</button>
 {% endmacro %}
