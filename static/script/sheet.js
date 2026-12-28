@@ -92,7 +92,7 @@ function initSwipeToClose(dialog) {
         onEnd: (distance, speed) => {
             if (distance > dialog.offsetHeight / 4 || (distance > 0 && speed > FLICK_SPEED)) {
                 settle('translateY(110%)');
-                setTimeout(() => dialog.close(), 200);
+                setTimeout(() => dialog.close(), motionTime('motion'));
             } else {
                 settle('');
             }

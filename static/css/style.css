@@ -9,10 +9,6 @@
   --sheet-bottom: calc(var(--keyboard) + var(--sheet-gap));
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 *,
 *::before,
 *::after {
@@ -209,6 +205,7 @@ label:has(input[type="file"]:focus-visible) {
 }
 
 .btn:not(:disabled):active {
+  transition-duration: var(--motion-press);
   transform: scale(var(--press-scale));
 }
 

@@ -156,6 +156,9 @@ function rangeLabel({ start, end }, today, alwaysDay = false) {
 
 /* ---------- Verhalten, das auf mehreren Seiten vorkommt ---------- */
 
+// Safari auf dem iPhone zeigt gedrückte Knöpfe (:active) nur, wenn die Seite auf Berührungen hört
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 document.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-open]');
     if (opener) {

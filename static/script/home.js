@@ -140,7 +140,7 @@ function slide(step) {
         track.style.setProperty('--drag', '0px');
         settling = false;
         if (step) showDay(addDays(day, step));
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+    }, motionTime('motion-sheet'));
 }
 
 track.addEventListener('pointerdown', (event) => {

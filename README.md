@@ -65,5 +65,5 @@ Die App läuft unter http://localhost:5002.
 - Wiederholungen (alle 1–30 Tage oder Wochen, höchstens 120 Termine) werden als einzelne Reservierungen gespeichert.
   Ist einer der Termine belegt, wird keiner gebucht.
 - Alle Mitglieder dürfen reservieren, einladen und Autos bearbeiten. Mitglieder entfernen und den Haushalt löschen
-  darf nur der Besitzer. Verlässt er den Haushalt, übernimmt das dienstälteste Mitglied.
+  darf nur der Verwalter. Verlässt er den Haushalt, übernimmt das dienstälteste Mitglied.
 - Einladungslinks gelten 7 Tage und werden ungültig, sobald jemand den Haushalt verlässt.

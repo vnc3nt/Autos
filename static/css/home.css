@@ -168,6 +168,7 @@
 }
 
 .car-row:active {
+  transition-duration: var(--motion-press);
   transform: scale(var(--press-scale));
 }
 

@@ -6,6 +6,12 @@ function designToken(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 }
 
+// Dauer von --motion oder --motion-sheet in Millisekunden
+function motionTime(name) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return reduced ? 0 : parseFloat(designToken(name)) * 1000;
+}
+
 function applyTheme(theme) {
     const root = document.documentElement;
     const light = theme === 'light' || (theme !== 'dark' && systemPrefersLight.matches);
