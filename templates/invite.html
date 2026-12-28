@@ -1,0 +1,29 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon %}
+{% block title %}{{ t('invite.title') }}{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card glass">
+        <div class="auth-header">
+            <img class="auth-logo" src="{{ url_for('static', filename='img/logo/logo.svg') }}" alt="Autos">
+            {% if household %}
+            <p>{{ t('invite.text') }}</p>
+            <h1>{{ household.name }}</h1>
+            <p>{{ t('invite.members', names=members | join(', ')) }}</p>
+            {% else %}
+            <h1>{{ t('invite.title') }}</h1>
+            <p>{{ t('invite.invalid') }}</p>
+            {% endif %}
+        </div>
+        {% if household %}
+        <form method="post" class="dialog-actions">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <a class="btn" href="{{ url_for('home.home') }}">{{ t('common.cancel') }}</a>
+            <button type="submit" class="btn btn-primary">{{ t('invite.join') }}</button>
+        </form>
+        {% else %}
+        <a class="btn btn-action" href="{{ url_for('auth.index') }}">{{ t('common.back') }}</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

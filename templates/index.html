@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}" class="{% if current_theme == 'dark' %}dark-mode{% elif current_theme == 'light' %}light-mode{% endif %}" data-theme="{{ current_theme }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+        <title>{% block title %}Autos{% endblock %}</title>
+        <link rel="icon" href="{{ url_for('static', filename='img/logo/logo.svg') }}">
+        <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/appicons/512x512.png') }}">
+        <link rel="manifest" href="{{ url_for('pwa.manifest') }}">
+        <meta name="theme-color" content="{{ design_token('page') }}">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Autos">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        {# design.css legt das gesamte Aussehen fest und muss zuerst geladen werden #}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/design.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <script src="{{ url_for('static', filename='script/theme.js') }}"></script>
+        <script type="application/json" id="translations">{{ translations_with_prefix('js.') | tojson }}</script>
+        <script src="{{ url_for('static', filename='script/common.js') }}" defer></script>
+        <script src="{{ url_for('static', filename='script/dialogs.js') }}" defer></script>
+        {% block head_tags %}{% endblock %}
+    </head>
+    <body data-ok="{{ t('common.ok') }}" data-cancel="{{ t('common.cancel') }}" data-delete="{{ t('common.delete') }}">
+        {% include "snippets/icons.html" %}
+        <main class="{% block main_class %}{% endblock %}">
+            {% block content required %}{% endblock %}
+        </main>
+        <div id="toast" class="toast glass" role="status" aria-live="polite" popover="manual"></div>
+    </body>
+</html>

@@ -1,0 +1,13 @@
+<dialog id="household-dialog" class="dialog glass">
+    <div class="dialog-header">
+        <h2>{{ t('household.new') }}</h2>
+        <p>{{ t('household.new_desc') }}</p>
+    </div>
+    <form id="household-form">
+        <input class="field" name="name" maxlength="40" required autocomplete="off" aria-label="{{ t('household.edit_name') }}" placeholder="{{ t('household.name_placeholder') }}">
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close>{{ t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ t('household.create') }}</button>
+        </div>
+    </form>
+</dialog>

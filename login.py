@@ -154,7 +154,7 @@ def validTokenChecker(func):
         if pending_invite:
             session[PENDING_INVITE] = pending_invite
         if request.headers.get("X-Requested-With") == "fetch":
-            return jsonify(error=get_translation("js.error.session", get_current_language())), 401
+            return jsonify(message=get_translation("js.error.session", get_current_language())), 401
         return redirect("/login")
     return wrapper
 

@@ -1,0 +1,55 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon %}
+{% block title %}{{ t('auth.register') }}{% endblock %}
+{% block head_tags %}<script src="{{ url_for('static', filename='script/regex.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% include "snippets/lang_switch.html" %}
+
+<div class="auth-page">
+    <div class="auth-card glass">
+        {% with title=t('auth.register'), subtitle=t('auth.register_subtitle') %}{% include "snippets/auth_header.html" %}{% endwith %}
+
+        <form method="post" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div>
+                <label for="username_input" class="auth-label">{{ t('auth.username') }}</label>
+                <div class="auth-input-wrapper">
+                    <input type="text" id="username_input" name="username_input" class="field" required autofocus autocomplete="username" autocapitalize="none">
+                    <span class="regex" id="usernameCheck"></span>
+                    <span class="regex" id="usernameX"></span>
+                </div>
+                <div class="regexFeedback" id="usernameAvailable">{{ t('auth.username_available') }}</div>
+                <div class="regexFeedback" id="usernameNotAvailable" data-message="{{ t('auth.username_taken') }}" data-invalid-message="{{ t('auth.username_invalid') }}">{{ t('auth.username_taken') }}</div>
+            </div>
+            <div>
+                <label for="password_input_1" class="auth-label">{{ t('auth.password') }}</label>
+                <div class="auth-input-wrapper">
+                    <input type="password" id="password_input_1" name="password_input_1" class="field" required autocomplete="new-password">
+                    <span class="regex" id="firstPWCheck"></span>
+                    <span class="regex" id="firstPWX"></span>
+                </div>
+                <div class="regexFeedback" id="passwordMin8">{{ t('auth.password_min_length') }}</div>
+            </div>
+            <div>
+                <label for="password_input_2" class="auth-label">{{ t('auth.password_repeat') }}</label>
+                <div class="auth-input-wrapper">
+                    <input type="password" id="password_input_2" name="password_input_2" class="field" required autocomplete="new-password">
+                    <span class="regex" id="secondPWCheck"></span>
+                    <span class="regex" id="secondPWX"></span>
+                </div>
+                <div class="regexFeedback" id="passwordNotTheSame">{{ t('auth.password_mismatch') }}</div>
+            </div>
+            <div class="terms-container">
+                <input type="checkbox" class="check" id="terms_checkbox" name="terms_checkbox" required>
+                <label for="terms_checkbox">{{ t('auth.terms_prefix') }} <a href="{{ url_for('legal.datenschutz') }}" target="_blank">{{ t('menu.dpa') }}</a> {{ t('auth.terms_and') }} <a href="{{ url_for('legal.agb') }}" target="_blank">{{ t('menu.agb') }}</a> {{ t('auth.terms_suffix') }}</label>
+            </div>
+            <p class="auth-switch">
+                {{ t('auth.already_registered') }}
+                <a href="{{ url_for('auth.login') }}">{{ t('auth.login') }}</a>
+            </p>
+            <button type="submit" class="btn btn-primary btn-action">{{ t('auth.register') }}</button>
+        </form>
+    </div>
+    {% include "snippets/auth_legal.html" %}
+</div>
+{% endblock %}

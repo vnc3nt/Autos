@@ -1,0 +1,122 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon, avatar, fuel_switch %}
+{% block title %}{{ t('home.title') }}{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block head_tags %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<script type="application/json" id="state">{{ state | tojson }}</script>
+{% for name in ['sheet', 'calendar', 'car_dialog', 'home'] %}
+<script src="{{ url_for('static', filename='script/' ~ name ~ '.js') }}" defer></script>
+{% endfor %}
+{% endblock %}
+{% block content %}
+<header class="topbar" id="topbar">
+    <div class="topbar-row">
+        <button type="button" class="btn btn-icon glass" popovertarget="main-menu" aria-label="{{ t('menu.title') }}">{{ icon("menu") }}</button>
+        <div class="day-switch">
+            <button type="button" class="day-side" id="day-prev"></button>
+            <button type="button" class="btn day-current glass" id="day-current" aria-label="{{ t('home.pick_day') }}">
+                <span id="day-label"></span>{{ icon("down") }}
+            </button>
+            <button type="button" class="day-side" id="day-next"></button>
+        </div>
+        <button type="button" class="btn btn-icon glass" popovertarget="add-menu" aria-label="{{ t('menu.add') }}">{{ icon("plus") }}</button>
+    </div>
+    <div id="running-bars" class="running-bars"></div>
+</header>
+
+<nav id="main-menu" class="menu glass" popover>
+    <a class="menu-title" href="{{ url_for('profile.profile') }}">
+        {% set user = current_user() %}
+        {{ avatar(user.display_name, url_for('profile.user_image', user_id=user.id, v=user.image_key) if user.image_key else None) }}
+        <span>{{ user.display_name }}</span>
+    </a>
+    <a class="menu-item" href="{{ url_for('profile.profile') }}">{{ icon("settings") }}{{ t('menu.settings') }}</a>
+    <form action="{{ url_for('auth.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="menu-item is-danger">{{ icon("logout") }}{{ t('menu.logout') }}</button>
+    </form>
+    <hr class="menu-divider">
+    <a class="menu-item is-quiet" href="{{ url_for('legal.impressum') }}">{{ t('menu.impressum') }}</a>
+    <a class="menu-item is-quiet" href="{{ url_for('legal.datenschutz') }}">{{ t('menu.dpa') }}</a>
+    <a class="menu-item is-quiet" href="{{ url_for('legal.agb') }}">{{ t('menu.agb') }}</a>
+</nav>
+
+<nav id="add-menu" class="menu menu-right glass" popover>
+    <button type="button" class="menu-item" id="add-car">{{ icon("car", "is-solid") }}{{ t('menu.add_car') }}</button>
+    <button type="button" class="menu-item" data-open="household-dialog">{{ icon("home") }}{{ t('menu.add_household') }}</button>
+</nav>
+
+<div class="days" id="days">
+    <div class="days-track" id="days-track">
+        <section class="day" inert></section>
+        <section class="day" id="day-main" aria-live="polite"></section>
+        <section class="day" inert></section>
+    </div>
+</div>
+
+<form class="sheet glass" id="booking" aria-label="{{ t('home.booking') }}" autocomplete="off">
+    <button type="button" class="grabber" id="booking-grabber" aria-label="{{ t('home.expand') }}" aria-expanded="false"></button>
+    <div class="booking-fields">
+        <div class="booking-col">
+            <span class="booking-label">{{ t('home.car') }}</span>
+            <button type="button" class="booking-car" id="booking-car" aria-label="{{ t('home.pick_car') }}"></button>
+        </div>
+        <fieldset class="booking-col">
+            <legend class="booking-label">{{ t('home.start') }}</legend>
+            <button type="button" class="field" id="start-date" aria-label="{{ t('home.start_date') }}"></button>
+            <input type="time" class="field" id="start-time" aria-label="{{ t('home.start') }}" required>
+        </fieldset>
+        <fieldset class="booking-col">
+            <legend class="booking-label">{{ t('home.end') }}</legend>
+            <button type="button" class="field" id="end-date" aria-label="{{ t('home.end_date') }}"></button>
+            <input type="time" class="field" id="end-time" aria-label="{{ t('home.end') }}" required>
+        </fieldset>
+    </div>
+    <div class="sheet-more" id="booking-more" inert>
+        <div class="sheet-more-content">
+            <label class="labeled">{{ t('home.note') }}
+                <input class="field" id="booking-note" maxlength="120" placeholder="{{ t('home.note_placeholder') }}"></label>
+            <h2 class="sheet-heading" id="booking-list-title"></h2>
+            <div class="booking-list" id="booking-list"></div>
+        </div>
+    </div>
+    <div id="booking-warning" role="status" aria-live="polite"></div>
+    <button type="submit" class="btn btn-primary btn-action" id="booking-submit">{{ t('home.reserve') }}</button>
+</form>
+
+<dialog id="running-dialog" class="cover glass" aria-labelledby="running-car">
+    <button type="button" class="grabber" data-close aria-label="{{ t('common.close') }}"></button>
+    <div class="cover-main">
+        <span id="running-image"></span>
+        <p class="cover-kicker">{{ t('running.title') }}</p>
+        <h2 id="running-car"></h2>
+        <p class="cover-time" id="running-left"></p>
+        <div class="progress"><span id="running-progress"></span></div>
+        <p class="cover-range" id="running-range"></p>
+    </div>
+    <div class="cover-actions">
+        {{ fuel_switch(t) }}
+        <button type="button" class="btn btn-primary btn-action" id="running-release">{{ t('running.release') }}</button>
+        <p class="hint">{{ t('running.hint') }}</p>
+    </div>
+</dialog>
+
+<dialog id="car-picker" class="dialog glass">
+    <div class="dialog-header"><h2>{{ t('home.pick_car') }}</h2></div>
+    <div id="car-picker-list" class="picker-list"></div>
+</dialog>
+
+<dialog id="calendar" class="dialog glass calendar" aria-label="{{ t('home.pick_day') }}">
+    <div class="calendar-header">
+        <button type="button" class="btn btn-icon" id="calendar-prev" aria-label="{{ t('home.month_prev') }}">{{ icon("back") }}</button>
+        <h2 id="calendar-title"></h2>
+        <button type="button" class="btn btn-icon" id="calendar-next" aria-label="{{ t('home.month_next') }}">{{ icon("next") }}</button>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+    <button type="button" class="btn btn-wide" id="calendar-today">{{ t('home.today') }}</button>
+</dialog>
+
+{% include "snippets/car_dialog.html" %}
+{% include "snippets/household_dialog.html" %}
+{% endblock %}

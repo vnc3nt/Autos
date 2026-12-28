@@ -1,0 +1,36 @@
+{# Auto anlegen und bearbeiten; geöffnet durch openCarDialog() in car_dialog.js #}
+<dialog id="car-dialog" class="dialog glass">
+    <div class="dialog-header"><h2 id="car-dialog-title">{{ t('car.new') }}</h2></div>
+    <form id="car-form">
+        <div class="image-picker" data-image-picker>
+            <span class="car-image is-large" id="car-preview">{{ icon("car", "is-solid") }}<img alt="" hidden data-image-preview></span>
+            <div class="image-picker-actions">
+                <label class="btn btn-chip">{{ icon("camera") }}{{ t('car.photo') }}
+                    <input type="file" name="image" accept="image/*" class="sr-only" data-image-input data-size="720"></label>
+                <button type="button" class="btn btn-chip" data-image-remove hidden>{{ t('car.photo_remove') }}</button>
+                <input type="hidden" name="remove_image" value="false">
+            </div>
+        </div>
+        <div class="dialog-fields">
+            <label class="labeled">{{ t('common.name') }}
+                <input class="field" name="name" maxlength="30" required autocomplete="off" placeholder="{{ t('car.name_placeholder') }}"></label>
+            <label class="labeled" id="car-household">{{ t('car.household') }}
+                <select class="field" name="household_id"></select></label>
+            <fieldset class="labeled">
+                <legend>{{ t('car.color') }}</legend>
+                <div class="swatches">
+                    {% for color in car_colors %}
+                    <input type="radio" class="swatch" name="color" value="{{ color }}" style="--car-color: {{ color }}" aria-label="{{ t('car.color') }} {{ loop.index }}" {% if loop.first %}checked{% endif %}>
+                    {% endfor %}
+                    <label class="swatch swatch-custom" title="{{ t('car.color_custom') }}">
+                        <input type="color" id="car-custom-color" aria-label="{{ t('car.color_custom') }}"></label>
+                </div>
+            </fieldset>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close>{{ t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ t('common.save') }}</button>
+        </div>
+        <button type="button" class="btn btn-plain-danger" id="car-delete" hidden>{{ t('car.delete') }}</button>
+    </form>
+</dialog>

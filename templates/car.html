@@ -1,0 +1,60 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon, avatar, back, car_image, fuel_switch %}
+{% block title %}{{ car.name }}{% endblock %}
+{% block main_class %}page{% endblock %}
+{% block head_tags %}<script src="{{ url_for('static', filename='script/car.js') }}" defer></script>{% endblock %}
+
+{% macro entry(r, cancelable) %}
+<li class="reservation {{ 'is-running' if r.running }} {{ 'is-highlighted' if r.highlight and cancelable }}">
+    {{ avatar(r.user, r.avatar) }}
+    <div class="reservation-text">
+        <strong>{{ r.user }}{% if r.mine %} <span class="muted">({{ t('car.mine') }})</span>{% endif %}</strong>
+        <span>{{ t('car.from') }} <b>{{ r["from"] }}</b> {{ t('car.to') }} <b>{{ r.to }}</b></span>
+        {% if r.note %}<span class="muted">{{ r.note }}</span>{% endif %}
+    </div>
+    {% if r.running %}<span class="tag tag-taken">{{ t('car.running') }}</span>
+    {% elif r.mine and cancelable %}<button type="button" class="btn btn-chip" data-cancel-reservation="{{ r.id }}">{{ t('car.cancel') }}</button>{% endif %}
+</li>
+{% endmacro %}
+
+{% block content %}
+<header class="page-header">
+    {{ back(url_for('home.home', day=day), t('common.back')) }}
+    <a class="btn glass" href="{{ url_for('household.household', household_id=car.household_id) }}">{{ t('common.edit') }}</a>
+</header>
+
+<section class="car-hero">
+    {{ car_image(car.name, car.color, image_url, "is-hero") }}
+    <h1>{{ car.name }}</h1>
+    <p class="muted">{{ car.household.name }}</p>
+    <span class="tag {{ 'tag-taken' if running else 'tag-free' }}">
+        {{ t('car.taken_now', name=running.user, time=running.to) if running else t('car.free_now') }}
+    </span>
+</section>
+
+<section class="card-surface">{{ fuel_switch(t, car.id, car.fuel_low) }}</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('car.reservations') }}</h2>
+    {% for label, rows in upcoming %}
+    <h3 class="day-heading">{{ label }}</h3>
+    <ul class="reservation-list">{% for r in rows %}{{ entry(r, true) }}{% endfor %}</ul>
+    {% else %}
+    <p class="muted">{{ t('car.none') }}</p>
+    {% endfor %}
+</section>
+
+{% if past %}
+<details class="card-surface past">
+    <summary class="card-title">{{ t('car.past') }}{{ icon("down") }}</summary>
+    {% for label, rows in past %}
+    <h3 class="day-heading">{{ label }}</h3>
+    <ul class="reservation-list">{% for r in rows %}{{ entry(r, false) }}{% endfor %}</ul>
+    {% endfor %}
+</details>
+{% endif %}
+
+<div class="page-action">
+    <a class="btn btn-primary btn-action" href="{{ url_for('home.home', day=day, car=car.id) }}">{{ t('car.reserve') }}</a>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon, avatar, back, car_image %}
+{% block title %}{{ household.name }}{% endblock %}
+{% block main_class %}page{% endblock %}
+{% block head_tags %}
+<script type="application/json" id="household-data">{{ {"id": household.id, "name": household.name, "me": membership.user_id, "cars": cars} | tojson }}</script>
+<script src="{{ url_for('static', filename='script/car_dialog.js') }}" defer></script>
+<script src="{{ url_for('static', filename='script/household.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<header class="page-header">
+    {{ back(url_for('profile.profile'), t('common.back')) }}
+    <h1>{{ household.name }}</h1>
+</header>
+
+<section class="card-surface">
+    <h2 class="card-title"><label for="household-name">{{ t('household.edit_name') }}</label></h2>
+    <form id="rename-form" class="inline-form">
+        <input class="field" id="household-name" name="name" maxlength="40" required autocomplete="off" value="{{ household.name }}">
+        <button type="submit" class="btn btn-primary">{{ t('common.save') }}</button>
+    </form>
+</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('household.cars') }}</h2>
+    <p class="muted">{{ t('household.cars_desc') if cars else t('household.no_cars') }}</p>
+    {% for car in cars %}
+    <button type="button" class="list-row" data-edit-car="{{ car.id }}">
+        {{ car_image(car.name, car.color, car.image) }}
+        <span class="list-row-text">{{ car.name }}</span>{{ icon("next") }}
+    </button>
+    {% endfor %}
+    <button type="button" class="btn btn-wide" id="add-car">{{ icon("plus") }}{{ t('menu.add_car') }}</button>
+</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('household.members') }}</h2>
+    <p class="muted">{{ t('household.members_desc') }}</p>
+    {% for member in members %}
+    <div class="list-row">
+        {{ avatar(member.name, member.image, "is-medium") }}
+        <span class="list-row-text">{{ member.name }}{% if member.is_owner %} <span class="muted">{{ t('household.owner') }}</span>{% endif %}</span>
+        {% if membership.is_owner and member.id != membership.user_id %}
+        <button type="button" class="btn btn-chip" data-remove-member="{{ member.id }}" data-name="{{ member.name }}">{{ t('household.remove') }}</button>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="button" class="btn btn-wide" id="invite">{{ icon("link") }}{{ t('household.invite') }}</button>
+</section>
+
+<section class="card-surface">
+    <p class="muted">{{ t('household.leave_desc') }}</p>
+    <button type="button" class="btn btn-wide btn-soft-danger" id="leave">{{ t('household.leave') }}</button>
+    {% if membership.is_owner %}
+    <p class="muted">{{ t('household.delete_desc') }}</p>
+    <button type="button" class="btn btn-wide btn-danger" id="delete-household">{{ t('household.delete') }}</button>
+    {% endif %}
+</section>
+
+<dialog id="invite-dialog" class="dialog glass">
+    <div class="dialog-header">
+        <h2>{{ t('household.invite_title') }}</h2>
+        <p>{{ t('household.invite_desc') }}</p>
+    </div>
+    <input class="field" id="invite-url" readonly aria-label="{{ t('household.invite_title') }}">
+    <div class="dialog-actions">
+        <button type="button" class="btn" id="invite-copy">{{ t('household.invite_copy') }}</button>
+        <button type="button" class="btn btn-primary" id="invite-share" hidden>{{ t('household.invite_share') }}</button>
+    </div>
+</dialog>
+{% include "snippets/car_dialog.html" %}
+{% endblock %}

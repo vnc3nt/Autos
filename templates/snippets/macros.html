@@ -1,0 +1,27 @@
+{% macro icon(name, class="") %}<svg class="{{ class }}" aria-hidden="true"><use href="#icon-{{ name }}"/></svg>{% endmacro %}
+
+{# Bild eines Autos; ohne Foto das Symbol in der Farbe des Autos #}
+{% macro car_image(name, color, image, class="") %}
+<span class="car-image {{ class }}" style="--car-color: {{ color }}">
+    {% if image %}<img src="{{ image }}" alt="">{% else %}{{ icon("car", "is-solid") }}{% endif %}
+</span>
+{% endmacro %}
+
+{% macro avatar(name, image, class="") %}
+<span class="avatar {{ class }}" aria-hidden="true">{{ name[:1] | upper }}{% if image %}<img src="{{ image }}" alt="">{% endif %}</span>
+{% endmacro %}
+
+{% macro back(url, label) %}
+<a class="btn btn-icon glass" href="{{ url }}" aria-label="{{ label }}">{{ icon("back") }}</a>
+{% endmacro %}
+
+{# Umschalter für den Tank; verarbeitet in common.js #}
+{% macro fuel_switch(t, car_id=None, low=False) %}
+<div class="fuel" data-fuel {% if car_id %}data-car-id="{{ car_id }}"{% endif %}>
+    <span class="fuel-label">{{ icon("fuel", "is-solid") }}{{ t('fuel.title') }}</span>
+    <div class="segments" role="group" aria-label="{{ t('fuel.title') }}">
+        <button type="button" data-low="false" aria-pressed="{{ 'false' if low else 'true' }}">{{ t('fuel.ok') }}</button>
+        <button type="button" data-low="true" aria-pressed="{{ 'true' if low else 'false' }}">{{ t('fuel.low') }}</button>
+    </div>
+</div>
+{% endmacro %}

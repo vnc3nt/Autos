@@ -1,0 +1,13 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import back %}
+{% block title %}{{ t(title_key) }}{% endblock %}
+{% block main_class %}page{% endblock %}
+{% block content %}
+<header class="page-header">
+    {{ back(url_for('auth.index'), t('common.back')) }}
+    {% include "snippets/lang_switch.html" %}
+</header>
+<article class="card-surface legal-text">
+    {% include document %}
+</article>
+{% endblock %}

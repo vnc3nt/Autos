@@ -1,0 +1,204 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   DESIGN DER APP – einzige Stelle, an der Aussehen festgelegt wird
+
+   Regeln für Änderungen (wie bei Arbeitszeiten):
+   1. Farben, Rundungen, Rahmen, Schatten, Schrift und Abstände stehen NUR hier.
+      Überall sonst werden sie als var(--…) benutzt.
+      Prüfen: python3 tools/check_design.py
+   2. Dunkel ist der Standard (:root). Helle Werte stehen darunter in
+      html.light-mode; dort nur aufführen, was sich unterscheidet.
+      "Automatisch" löst static/script/theme.js auf.
+   3. Stil: Liquid Glass. Schwebende Teile (Kopfzeile, Fenster, Menüs) tragen die
+      Klasse .glass: durchscheinend, unscharfer Hintergrund, heller Lichtrand.
+      Was darin liegt, hat nur eine ruhige Fläche, kein zweites Glas.
+   4. Rundungen sind konzentrisch: außen = innen + Innenabstand + Rahmen.
+      Sie werden unten berechnet und nie von Hand gesetzt. Neuer Behälter:
+        padding:       var(--pad-x);
+        border-radius: calc(<Radius des Inhalts> + var(--pad-x) + var(--border-width));
+   5. Python (Manifest, Vorlagen) liest dieselben Werte über utils/design.py,
+      z. B. design_token('page'). Dafür müssen die Werte in :root direkt als
+      Hex-Farbe bzw. Zahl stehen.
+   ========================================================================== */
+
+:root,
+::backdrop {
+  /* --- Flächen und Text ---------------------------------------------------- */
+  --page: #131318;
+  --page-glow:
+    radial-gradient(60rem 40rem at 100% -10%, rgb(94 46 230 / 0.38), transparent 65%),
+    radial-gradient(50rem 40rem at -20% 45%, rgb(28 105 190 / 0.3), transparent 65%),
+    radial-gradient(50rem 36rem at 90% 110%, rgb(150 40 170 / 0.28), transparent 65%);
+  --surface: rgb(255 255 255 / 0.075);        /* Karten und Zeilen auf der Seite */
+  --surface-hover: rgb(255 255 255 / 0.12);
+  --surface-sunken: rgb(0 0 0 / 0.3);         /* Schiene von Umschaltern */
+  --backdrop: rgb(0 0 0 / 0.45);              /* Abdunklung hinter Dialogen */
+  --text: #f5f6fa;
+  --text-muted: #b4b4bf;
+
+  /* --- Glas ---------------------------------------------------------------- */
+  --glass: rgb(44 44 54 / 0.55);
+  --glass-dense: rgb(38 38 47 / 0.76);         /* Fenster mit viel Text */
+  --glass-solid: #2b2b34;                     /* wenn Transparenz abgeschaltet ist */
+  --glass-blur: blur(24px) saturate(1.7);
+  --glass-rim: linear-gradient(145deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.1) 32%, rgb(255 255 255 / 0.06) 64%, rgb(255 255 255 / 0.4));
+  --glass-shadow:
+    inset 0 1px 8px rgb(255 255 255 / 0.1),
+    inset 0 -6px 14px rgb(255 255 255 / 0.03),
+    0 10px 34px rgb(0 0 0 / 0.35);
+
+  /* --- Bedienelemente ------------------------------------------------------ */
+  --primary: #5b1ee0;
+  --primary-hover: #6a30ea;
+  --on-primary: #ffffff;
+  --secondary: rgb(255 255 255 / 0.1);
+  --secondary-hover: rgb(255 255 255 / 0.17);
+  --on-secondary: var(--text);
+  --danger: #b91c1c;
+  --danger-hover: #991b1b;
+  --danger-soft: rgb(239 68 68 / 0.2);
+  --danger-text: #ff9c9c;
+  --danger-border: rgb(239 68 68 / 0.55);
+  --on-danger: #ffffff;
+  --success: #22c55e;
+  --success-text: #5fd085;
+  --link: #b594ff;
+
+  /* --- Belegung, Warnung, Tank --------------------------------------------- */
+  --free: #2f7a3a;
+  --on-free: #ffffff;
+  --taken: #96601a;
+  --on-taken: #ffffff;
+  --warning-soft: rgb(255 196 40 / 0.17);
+  --warning-text: #ffd766;
+  --warning-border: rgb(255 196 40 / 0.5);
+  --fuel-low: #ffc21f;
+
+  /* --- Autofarben zur Auswahl ---------------------------------------------- */
+  --car-1: #a9a9bb;
+  --car-2: #3f8fd2;
+  --car-3: #d9534f;
+  --car-4: #46a866;
+  --car-5: #e08a2e;
+  --car-6: #9a6bff;
+  --car-7: #f2f2f5;
+  --car-8: #5c5c68;
+
+  /* --- Rahmen -------------------------------------------------------------- */
+  --border-width: 1px;
+  --border-color: rgb(255 255 255 / 0.13);
+  --border-color-hover: rgb(255 255 255 / 0.32);
+  --border: var(--border-width) solid var(--border-color);
+  --border-none: 0 solid transparent;
+  --border-clear: var(--border-width) solid transparent;
+  --border-primary: var(--border-width) solid var(--primary);
+  --border-danger: var(--border-width) solid var(--danger-border);
+  --border-warning: var(--border-width) solid var(--warning-border);
+
+  /* --- Schatten, Fokus ----------------------------------------------------- */
+  --focus-ring: 0 0 0 3px rgb(140 96 255 / 0.7);
+  --ring-success: 0 0 0 3px rgb(34 197 94 / 0.3);
+  --ring-danger: 0 0 0 3px rgb(239 68 68 / 0.3);
+  --ring-selected: 0 0 0 2px var(--page), 0 0 0 4px var(--text);
+  --shadow-knob: 0 1px 4px rgb(0 0 0 / 0.35);
+  --disabled-opacity: 0.4;
+
+  /* --- Schrift ------------------------------------------------------------- */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.88rem;
+  --text-md: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.9rem;
+  --text-3xl: 2.6rem;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+  --weight-bold: 700;
+  --line-tight: 1.2;
+  --line: 1.45;
+
+  /* --- Abstände ------------------------------------------------------------ */
+  --space-1: 0.25rem;
+  --space-2: 0.4rem;
+  --space-3: 0.6rem;
+  --space-4: 0.9rem;
+  --space-5: 1.2rem;
+  --space-6: 1.6rem;
+
+  /* --- Höhen --------------------------------------------------------------- */
+  --h-chip: 2.4rem;
+  --h-control: 2.75rem;                       /* Buttons, Felder, Umschalter */
+  --h-action: 3.2rem;                         /* Hauptaktion eines Fensters */
+  --h-row: 3rem;                              /* Bild und Status einer Autozeile */
+  --h-check: 1.35rem;
+  --h-switch: 1.9rem;
+  --w-switch: 3.2rem;
+  --icon: 1.25rem;
+  --icon-stroke: 2;
+
+  /* --- Innenabstände der Behälter ------------------------------------------ */
+  --pad-track: 3px;                           /* Umschalter */
+  --pad-row: 0.5rem;                          /* Autozeilen */
+  --pad-card: 1rem;                           /* Karten, Dialoge, Fenster */
+  --pad-menu: 0.5rem;
+
+  /* --- Rundungen: innen vorgegeben, nach außen berechnet ------------------- */
+  --radius-round: 50%;
+  --radius-pill: 999px;
+  --radius-control: calc(var(--h-control) / 2);
+  --radius-segment: calc(var(--radius-control) - var(--pad-track) - var(--border-width));
+  --radius-row: calc(var(--h-row) / 2 + var(--pad-row) + var(--border-width));
+  --radius-card: calc(var(--radius-control) + var(--pad-card) + var(--border-width));
+  --radius-sheet: calc(var(--h-action) / 2 + var(--pad-card) + var(--border-width));
+  --radius-menu: calc(var(--radius-control) + var(--pad-menu) + var(--border-width));
+
+  /* --- Abstände zum Bildschirmrand ----------------------------------------- */
+  --page-side: 1rem;
+  --sheet-gap: 0.5rem;                        /* Fenster schweben knapp über dem Rand */
+
+  /* --- Bewegung ------------------------------------------------------------ */
+  --motion: 0.2s ease-out;
+  --motion-sheet: 0.42s cubic-bezier(0.22, 1.12, 0.36, 1);
+  --press-scale: 0.97;
+}
+
+html.light-mode {
+  --page: #eceaf3;
+  --page-glow:
+    radial-gradient(60rem 40rem at 100% -10%, rgb(150 110 255 / 0.4), transparent 65%),
+    radial-gradient(50rem 40rem at -20% 45%, rgb(90 170 245 / 0.35), transparent 65%),
+    radial-gradient(50rem 36rem at 90% 110%, rgb(240 140 210 / 0.35), transparent 65%);
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-hover: rgb(255 255 255 / 0.85);
+  --surface-sunken: rgb(20 10 60 / 0.08);
+  --backdrop: rgb(30 20 60 / 0.28);
+  --text: #14131a;
+  --text-muted: #55535f;
+
+  --glass: rgb(255 255 255 / 0.5);
+  --glass-dense: rgb(250 249 255 / 0.82);
+  --glass-solid: #ffffff;
+  --glass-rim: linear-gradient(145deg, rgb(255 255 255 / 1), rgb(255 255 255 / 0.4) 32%, rgb(120 100 170 / 0.18) 64%, rgb(255 255 255 / 0.9));
+  --glass-shadow:
+    inset 0 1px 8px rgb(255 255 255 / 0.7),
+    0 10px 34px rgb(50 30 110 / 0.16);
+
+  --secondary: rgb(40 20 90 / 0.075);
+  --secondary-hover: rgb(40 20 90 / 0.14);
+  --danger-text: #a61b1b;
+  --success-text: #15803d;
+  --link: #5b1ee0;
+  --warning-soft: rgb(255 190 20 / 0.28);
+  --warning-text: #6b4700;
+  --warning-border: rgb(200 140 0 / 0.55);
+  --fuel-low: #c98500;
+
+  --border-color: rgb(40 20 90 / 0.13);
+  --border-color-hover: rgb(40 20 90 / 0.32);
+}
+
+:root { color-scheme: dark; }
+html.light-mode { color-scheme: light; }

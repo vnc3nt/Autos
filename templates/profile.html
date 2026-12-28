@@ -1,0 +1,140 @@
+{% extends "index.html" %}
+{% from "snippets/macros.html" import icon, avatar, back %}
+{% block title %}{{ t('settings.title') }}{% endblock %}
+{% block main_class %}page{% endblock %}
+{% block head_tags %}<script src="{{ url_for('static', filename='script/settings.js') }}" defer></script>{% endblock %}
+
+{% macro dialog_actions(label, variant="btn-primary") %}
+<div class="dialog-actions">
+    <button type="button" class="btn" data-close>{{ t('common.cancel') }}</button>
+    <button type="submit" class="btn {{ variant }}">{{ label }}</button>
+</div>
+{% endmacro %}
+{% macro form_start(action) %}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="action" value="{{ action }}">
+{% endmacro %}
+
+{% block content %}
+<header class="page-header">
+    {{ back(url_for('home.home'), t('common.back')) }}
+    <h1>{{ t('settings.title') }}</h1>
+</header>
+
+{% if message %}
+<div class="notice {{ 'notice-danger' if message[0] == 'danger' }}" role="alert">{{ t(message[1]) }}</div>
+{% endif %}
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('settings.profile.title') }}</h2>
+    <p class="muted">{{ t('settings.profile.desc') }}</p>
+    <button type="button" class="list-row" data-open="profile-dialog">
+        {{ avatar(user.display_name, image_url, "is-medium") }}
+        <span class="list-row-text">{{ user.display_name }}</span>
+        {{ icon("next") }}
+        <span class="sr-only">{{ t('settings.profile.edit') }}</span>
+    </button>
+</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('settings.households.title') }}</h2>
+    <p class="muted">{{ t('settings.households.desc') if memberships else t('settings.households.none') }}</p>
+    {% for m in memberships %}
+    <div class="list-row">
+        <a class="list-row-link" href="{{ url_for('household.household', household_id=m.household_id) }}">
+            <span class="list-row-text">{{ m.household.name }}</span>{{ icon("next") }}
+        </a>
+        <input type="checkbox" class="switch" role="switch" data-household-visible="{{ m.household_id }}"
+            aria-label="{{ t('settings.households.visible', name=m.household.name) }}" {% if m.visible %}checked{% endif %}>
+    </div>
+    {% endfor %}
+    <button type="button" class="btn btn-wide" data-open="household-dialog">{{ icon("plus") }}{{ t('menu.add_household') }}</button>
+</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('settings.appearance.title') }}</h2>
+    <span class="setting-label">{{ t('settings.appearance.theme') }}</span>
+    <div class="segments" role="group" aria-label="{{ t('settings.appearance.theme') }}">
+        {% for value in supported_themes %}
+        <button type="button" data-theme-value="{{ value }}" aria-pressed="{{ 'true' if current_theme == value else 'false' }}">{{ t('settings.appearance.theme_' ~ value) }}</button>
+        {% endfor %}
+    </div>
+    <span class="setting-label">{{ t('settings.appearance.language') }}</span>
+    <div class="segments" role="group" aria-label="{{ t('settings.appearance.language') }}">
+        {% for code, name in supported_languages.items() %}
+        <button type="button" data-lang-value="{{ code }}" aria-pressed="{{ 'true' if current_lang == code else 'false' }}">{{ name }}</button>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card-surface">
+    <h2 class="card-title">{{ t('settings.account.title') }}</h2>
+    <p class="muted">{{ t('settings.account.desc', name=user.username) }}</p>
+    <div class="stack">
+        <button type="button" class="btn" data-open="username-dialog">{{ t('settings.account.change_username') }}</button>
+        <button type="button" class="btn" data-open="password-dialog">{{ t('settings.account.change_password') }}</button>
+        <button type="button" class="btn btn-soft-danger" data-open="delete-dialog">{{ t('settings.danger.delete') }}</button>
+    </div>
+</section>
+
+<dialog id="profile-dialog" class="dialog glass">
+    <div class="dialog-header"><h2>{{ t('settings.profile.edit') }}</h2></div>
+    <form method="post" enctype="multipart/form-data">
+        {{ form_start("save-profile") }}
+        <div class="image-picker" data-image-picker>
+            <span class="avatar is-large">{{ user.display_name[:1] | upper }}<img alt="" data-image-preview {% if image_url %}src="{{ image_url }}"{% else %}hidden{% endif %}></span>
+            <div class="image-picker-actions">
+                <label class="btn btn-chip">{{ icon("camera") }}{{ t('car.photo') }}
+                    <input type="file" name="image" accept="image/*" class="sr-only" data-image-input data-size="384"></label>
+                <button type="button" class="btn btn-chip" data-image-remove {% if not image_url %}hidden{% endif %}>{{ t('car.photo_remove') }}</button>
+                <input type="hidden" name="remove_image" value="false">
+            </div>
+        </div>
+        <label class="labeled">{{ t('settings.profile.display_name') }}
+            <input class="field" name="display_name" maxlength="40" required value="{{ user.display_name }}" autocomplete="name"></label>
+        {{ dialog_actions(t('common.save')) }}
+    </form>
+</dialog>
+
+<dialog id="username-dialog" class="dialog glass">
+    <div class="dialog-header">
+        <h2>{{ t('settings.account.change_username') }}</h2>
+        <p>{{ t('dialog.username.desc') }}</p>
+    </div>
+    <form method="post">
+        {{ form_start("change-username") }}
+        <input class="field" name="new_username" maxlength="30" required autocomplete="username" autocapitalize="none" placeholder="{{ t('dialog.username.placeholder') }}" aria-label="{{ t('dialog.username.placeholder') }}">
+        {{ dialog_actions(t('common.save')) }}
+    </form>
+</dialog>
+
+<dialog id="password-dialog" class="dialog glass">
+    <div class="dialog-header">
+        <h2>{{ t('settings.account.change_password') }}</h2>
+        <p>{{ t('dialog.password.desc') }}</p>
+    </div>
+    <form method="post">
+        {{ form_start("change-password") }}
+        <div class="dialog-fields">
+            <input type="password" class="field" name="current-password" required autocomplete="current-password" placeholder="{{ t('dialog.password.current') }}" aria-label="{{ t('dialog.password.current') }}">
+            <input type="password" class="field" name="new-password" minlength="10" required autocomplete="new-password" placeholder="{{ t('dialog.password.new') }}" aria-label="{{ t('dialog.password.new') }}">
+            <input type="password" class="field" name="new-password-confirmation" minlength="10" required autocomplete="new-password" placeholder="{{ t('dialog.password.confirm') }}" aria-label="{{ t('dialog.password.confirm') }}">
+        </div>
+        {{ dialog_actions(t('common.save')) }}
+    </form>
+</dialog>
+
+<dialog id="delete-dialog" class="dialog glass">
+    <div class="dialog-header">
+        <h2>{{ t('settings.danger.delete') }}</h2>
+        <p>{{ t('dialog.delete_acc.desc') }}</p>
+    </div>
+    <form method="post">
+        {{ form_start("delete-account") }}
+        <input type="password" class="field" name="password" required autocomplete="current-password" placeholder="{{ t('dialog.delete_acc.password') }}" aria-label="{{ t('dialog.delete_acc.password') }}">
+        {{ dialog_actions(t('common.delete'), "btn-danger") }}
+    </form>
+</dialog>
+
+{% include "snippets/household_dialog.html" %}
+{% endblock %}

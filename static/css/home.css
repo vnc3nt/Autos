@@ -1,0 +1,577 @@
+@charset "UTF-8";
+
+/* Hauptansicht: Kopfzeile und Reservierungsfenster schweben über der Liste,
+   die darunter hindurch scrollt. --topbar und --booking setzt home.js. */
+
+.home {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------- Kopfzeile ---------- */
+
+.topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 42rem);
+  margin: 0 auto;
+  padding: var(--safe-top) var(--page-side) 0;
+  pointer-events: none;
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topbar :is(button, a) {
+  pointer-events: auto;
+}
+
+.day-switch {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.day-current {
+  min-height: var(--h-row);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  white-space: nowrap;
+}
+
+.day-current svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.day-side {
+  min-height: var(--h-row);
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.running-bars {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.running-bar {
+  position: relative;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  min-height: var(--h-control);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+.running-bar svg {
+  color: var(--car-color);
+}
+
+.running-bar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Tage: drei nebeneinander, der mittlere ist sichtbar ---------- */
+
+.days,
+.days-track {
+  height: 100%;
+}
+
+.days-track {
+  display: flex;
+  transform: translateX(calc(-100% + var(--drag, 0px)));
+}
+
+.days-track.is-settling {
+  transition: transform var(--motion-sheet);
+}
+
+.day {
+  flex: 0 0 100%;
+  height: 100%;
+  padding: calc(var(--topbar, 5rem) + var(--space-5)) max(var(--page-side), calc(50vw - 20rem)) calc(var(--booking, 20rem) + var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.day::-webkit-scrollbar {
+  display: none;
+}
+
+.household + .household {
+  margin-top: var(--space-6);
+}
+
+.household-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0 var(--space-4) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.household-name::after {
+  content: "";
+  flex: 1;
+  border-top: var(--border);
+}
+
+.car-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.car-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--pad-row);
+  border: var(--border);
+  border-radius: var(--radius-row);
+  background: var(--surface);
+  color: var(--text);
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform var(--motion), background-color var(--motion);
+}
+
+.car-row:active {
+  transform: scale(var(--press-scale));
+}
+
+@media (hover: hover) {
+  .car-row:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.car-row-text {
+  min-width: 0;
+}
+
+.car-row-name,
+.car-row-info {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.car-row-name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--line-tight);
+}
+
+.car-row-info {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+}
+
+.car-row-fuel {
+  display: grid;
+  color: var(--fuel-low);
+}
+
+.car-row .tag {
+  grid-column: 4;
+  min-width: 6.2rem;
+  height: var(--h-row);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.empty h2 {
+  font-size: var(--text-xl);
+}
+
+/* ---------- Reservierungsfenster ---------- */
+
+.sheet {
+  position: fixed;
+  inset: auto 0 calc(var(--sheet-bottom) + env(safe-area-inset-bottom, 0px) / 2);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 2 * var(--sheet-gap), 30rem);
+  max-height: calc(100dvh - var(--keyboard) - var(--safe-top) - var(--h-row) - 3 * var(--sheet-gap));
+  margin: 0 auto;
+  padding: 0 var(--pad-card) var(--pad-card);
+  border-radius: var(--radius-sheet);
+  touch-action: none;
+}
+
+/* Griff mit großer Tippfläche */
+.grabber {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 1.7rem;
+  touch-action: none;
+}
+
+.grabber::before {
+  content: "";
+  width: 2.6rem;
+  height: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--border-color-hover);
+}
+
+.booking-fields {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.booking-col {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.booking-label {
+  width: 100%;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.booking-col legend {
+  margin-bottom: var(--space-2);
+}
+
+.booking-col .field {
+  padding: 0 var(--space-2);
+  font-weight: var(--weight-strong);
+  text-align: center;
+}
+
+.booking-col input::-webkit-date-and-time-value {
+  text-align: center;
+}
+
+.booking-col input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.booking-col input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.booking-car {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  width: 4.8rem;
+  height: calc(2 * var(--h-control) + var(--space-2));
+}
+
+.booking-car .car-image {
+  width: 4.2rem;
+  height: 4.2rem;
+  border: var(--border);
+}
+
+.booking-car-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wächst beim Hochziehen; --more setzt sheet.js */
+.sheet-more {
+  flex: 0 1 var(--more, 0px);
+  min-height: 0;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.sheet.is-expanded .sheet-more {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.sheet-more.is-settling {
+  transition: flex-basis var(--motion-sheet);
+}
+
+.sheet-more-content {
+  padding: var(--space-5) var(--space-1) var(--space-1);
+}
+
+.sheet-heading {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+.booking-list {
+  min-height: 8rem;
+}
+
+.booking-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--h-control);
+  font-size: var(--text-sm);
+}
+
+.booking-entry span:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+#booking-warning {
+  flex-shrink: 0;
+}
+
+#booking-warning .notice {
+  margin-top: var(--space-3);
+}
+
+#booking-submit {
+  flex-shrink: 0;
+  margin-top: var(--space-4);
+}
+
+/* ---------- Laufende Reservierung (Vollbild) ---------- */
+
+.cover {
+  position: fixed;
+  inset: calc(var(--safe-top) / 2 + var(--sheet-gap)) 0 var(--sheet-gap);
+  flex-direction: column;
+  width: min(100% - 2 * var(--sheet-gap), 30rem);
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0 var(--pad-card) calc(var(--pad-card) + env(safe-area-inset-bottom, 0px) / 2);
+  overflow: hidden;
+  border-radius: var(--radius-sheet);
+  color: var(--text);
+  touch-action: none;
+}
+
+.cover[open] {
+  display: flex;
+  animation: rise-in var(--motion-sheet);
+}
+
+.cover.is-settling {
+  transition: transform var(--motion);
+}
+
+.cover-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 0;
+  text-align: center;
+}
+
+.cover-main h2 {
+  font-size: var(--text-2xl);
+  overflow-wrap: anywhere;
+}
+
+.cover-kicker,
+.cover-range {
+  color: var(--text-muted);
+}
+
+.cover-kicker {
+  margin-top: var(--space-4);
+}
+
+.cover-time {
+  margin-top: var(--space-4);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.cover-actions {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.progress {
+  width: min(100%, 18rem);
+  height: 0.5rem;
+  margin: var(--space-3) 0 var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+
+.progress span {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary-hover);
+}
+
+@media (max-height: 640px) {
+  .cover .car-image.is-hero {
+    width: 6rem;
+    height: 6rem;
+  }
+}
+
+/* ---------- Auto auswählen ---------- */
+
+.picker-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.picker-list h3 {
+  margin: var(--space-3) var(--space-3) 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.picker-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--pad-row);
+  border: var(--border);
+  border-radius: var(--radius-row);
+  text-align: left;
+}
+
+.picker-item[aria-pressed="true"] {
+  background: var(--secondary);
+  border-color: var(--border-color-hover);
+}
+
+.picker-item strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Kalender ---------- */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-header h2 {
+  font-size: var(--text-lg);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  gap: var(--space-1) 0;
+  margin: var(--space-4) 0;
+}
+
+.calendar-weekday {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.calendar-day {
+  position: relative;
+  width: 2.75rem;
+  max-width: 100%;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-medium);
+}
+
+.calendar-day.is-today {
+  color: var(--link);
+  font-weight: var(--weight-bold);
+}
+
+.calendar-day[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* Punkt: An diesem Tag gibt es Reservierungen */
+.calendar-day.is-booked::after {
+  content: "";
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: var(--radius-round);
+  background: var(--fuel-low);
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+  .calendar-day:not([aria-pressed="true"], :disabled):hover {
+    background: var(--secondary);
+  }
+}
+
+/* ---------- Sehr schmale Handys ---------- */
+
+@media (max-width: 359px) {
+  .day-side {
+    visibility: hidden;
+  }
+
+  .car-row .tag {
+    min-width: 4.6rem;
+    padding: 0 var(--space-3);
+  }
+}

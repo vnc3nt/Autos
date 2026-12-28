@@ -36,6 +36,8 @@ from utils.session_helpers import (
     get_current_user,
 )
 
+CAR_COLORS = [design_token(f"car-{number}") for number in range(1, 9)]
+
 
 def _database_url():
     database_url = os.environ.get("DATABASE_URL")
@@ -148,6 +150,7 @@ def inject_translations():
             prefix, get_current_language()
         ),
         "current_user": get_current_user,
+        "car_colors": CAR_COLORS,
         "t": lambda key, **kwargs: get_translation(
             key, get_current_language(), **kwargs
         ),

@@ -1,0 +1,6 @@
+{# Umschalter DE/EN oben rechts #}
+<div class="segments lang-switch glass" role="group" aria-label="{{ t('settings.appearance.language') }}">
+    {% for code, name in supported_languages.items() %}
+    <button type="button" data-lang-value="{{ code }}" aria-label="{{ name }}" aria-pressed="{{ 'true' if current_lang == code else 'false' }}">{{ code|upper }}</button>
+    {% endfor %}
+</div>
