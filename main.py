@@ -1,5 +1,7 @@
+import hashlib
 import os
 from datetime import timedelta
+from functools import lru_cache
 from urllib.parse import quote
 
 from dotenv import load_dotenv
@@ -109,14 +111,22 @@ def make_session_permanent():
     session.permanent = True
 
 
+@lru_cache
+def _file_version(path, _modified):
+    """Prüfsumme des Inhalts. Die Änderungszeit allein reicht nicht: Beim Veröffentlichen können
+    alle Dateien dieselbe bekommen, dann blieben alte Fassungen ein Jahr im Cache."""
+    with open(path, "rb") as file:
+        return hashlib.sha256(file.read()).hexdigest()[:12]
+
+
 @app.url_defaults
 def add_static_version(endpoint, values):
-    """Hängt die Änderungszeit an statische URLs, damit Updates trotz Cache ankommen."""
+    """Hängt eine Prüfsumme an statische URLs, damit Updates trotz Cache ankommen."""
     if endpoint != "static" or not values.get("filename"):
         return
     file_path = safe_join(app.static_folder, values["filename"])
     if file_path and os.path.isfile(file_path):
-        values["v"] = int(os.path.getmtime(file_path))
+        values["v"] = _file_version(file_path, os.path.getmtime(file_path))
 
 
 @app.after_request

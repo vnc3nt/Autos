@@ -29,6 +29,12 @@ In Supabase ist nichts vorzubereiten: Beim ersten Start legt die App das Schema 
 Das Schema `arbeitszeiten` bleibt unberührt. `autos` nicht unter **Project Settings → Data API → Exposed schemas**
 eintragen: Die Zugriffsrechte prüft die App, nicht die Datenbank.
 
+## Auf Vercel veröffentlichen (Hobby, kostenlos)
+
+`main.py` wird als Flask-App erkannt, `vercel.json` legt die Region Frankfurt fest. Unter **Settings → Environment
+Variables** dieselben Variablen wie bei Render eintragen, `debug` nicht setzen. Hobby ist nur für private Nutzung.
+Vorher unter **Team Settings → Data Preferences** das KI-Training abschalten.
+
 ## Lokal starten
 
 ```bash

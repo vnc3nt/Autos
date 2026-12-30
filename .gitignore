@@ -7,3 +7,5 @@ venv
 .venv-local
 .DS_Store
 .vscode
+.vercel
+.env*
